@@ -391,8 +391,8 @@
  <span id="banner-status" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Ongoing</span>
  </div>
  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mt-1">
- <span class="flex items-center gap-1"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i> : <strong id="banner-client" class="text-slate-700">-</strong></span>
- <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> : <strong id="banner-location" class="text-slate-700">-</strong></span>
+ <span class="flex items-center gap-1"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i> Client: <strong id="banner-client" class="text-slate-700">-</strong></span>
+ <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> Location: <strong id="banner-location" class="text-slate-700">-</strong></span>
  </div>
  </div>
  </div>
@@ -608,7 +608,7 @@
  <i data-lucide="plus-circle" class="w-5 h-5"></i>
  </div>
  <div>
- <h2 id="client-form-title" class="text-base font-extrabold text-slate-900"> </h2>
+ <h2 id="client-form-title" class="text-base font-extrabold text-slate-900">Record Client Payment</h2>
  <p class="text-xs text-slate-500">Record Incoming Client Payment</p>
  </div>
  </div>
@@ -667,7 +667,7 @@
  <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
  <div>
  <h2 class="text-base font-extrabold text-slate-900"> (Client Payments History)</h2>
- <p class="text-xs text-slate-500"> : <strong id="cp-table-total" class="text-emerald-600 tabular-nums">Rs. 0.00</strong></p>
+ <p class="text-xs text-slate-500">Total received: <strong id="cp-table-total" class="text-emerald-600 tabular-nums">Rs. 0.00</strong></p>
  </div>
  <div class="relative no-print">
  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -760,7 +760,7 @@
  <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
  <div>
  <h2 class="text-base font-extrabold text-slate-900"> (Material Bills)</h2>
- <p class="text-xs text-slate-500"> : <strong id="mat-table-total" class="text-amber-600 tabular-nums">Rs. 0.00</strong></p>
+ <p class="text-xs text-slate-500">Total materials: <strong id="mat-table-total" class="text-amber-600 tabular-nums">Rs. 0.00</strong></p>
  </div>
  <div class="flex flex-wrap gap-2 no-print">
  <select id="mat-filter-cat" onchange="renderMaterialTable" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
@@ -879,7 +879,7 @@
  <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
  <div>
  <h2 class="text-base font-extrabold text-slate-900">- </h2>
- <p class="text-xs text-slate-500"> - : <strong id="sub-table-total" class="text-indigo-600 tabular-nums">Rs. 0.00</strong></p>
+ <p class="text-xs text-slate-500">Total subcontractor payments: <strong id="sub-table-total" class="text-indigo-600 tabular-nums">Rs. 0.00</strong></p>
  </div>
  <div class="flex flex-wrap gap-2 no-print">
  <select id="sub-filter-trade" onchange="renderSubTable" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -982,7 +982,7 @@
  <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
  <div>
  <h2 class="text-base font-extrabold text-slate-900"> & (Extra & Overhead Expenses)</h2>
- <p class="text-xs text-slate-500"> : <strong id="ext-table-total" class="text-teal-600 tabular-nums">Rs. 0.00</strong></p>
+ <p class="text-xs text-slate-500">Total site expenses: <strong id="ext-table-total" class="text-teal-600 tabular-nums">Rs. 0.00</strong></p>
  </div>
  <div class="flex flex-wrap gap-2 no-print">
  <select id="ext-filter-cat" onchange="renderExtraTable" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
