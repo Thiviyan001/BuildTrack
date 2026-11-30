@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildTrack LK | கன்ஸ்ட்ரக்ஷன் வரவு-செலவு & ப்ராஜெக்ட் மேலாண்மை</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Tamil -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Print Styles */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl {
+                box-shadow: none !important;
+            }
+            .border {
+                border-color: #e2e8f0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Custom Confirmation Modal (Replaces confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 transform transition-all">
+            <div class="flex items-center gap-3 text-rose-600 mb-3">
+                <div class="p-2.5 bg-rose-100 rounded-xl">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-900">உறுதிப்படுத்தவும் / Confirm</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-slate-600 mb-6 leading-relaxed">இந்த பதிவை நீக்க விரும்புகிறீர்களா?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                    ரத்து (Cancel)
+                </button>
+                <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm">
+                    ஆம், நீக்கு (Delete)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New / Edit Project Modal -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                <div>
+                    <h3 id="project-modal-title" class="text-lg font-bold text-slate-900">புதிய ப்ராஜெக்ட் / New Project</h3>
+                    <p class="text-xs text-slate-500">கட்டுமான ப்ராஜெக்ட் விவரங்களை உள்ளிடவும்</p>
+                </div>
+                <button onclick="closeProjectModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="project-form" class="space-y-4">
+                <input type="hidden" id="proj-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ப்ராஜெக்ட் பெயர் / Project Name *</label>
+                    <input type="text" id="proj-name" required placeholder="உ-ம்: Luxury Villa - Mannar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">கிளைண்ட் பெயர் / Client Name *</label>
+                        <input type="text" id="proj-client" required placeholder="உ-ம்: Mr. K. Senthilnathan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">இடம் / Location *</label>
+                        <input type="text" id="proj-location" required placeholder="உ-ம்: Mannar / Jaffna / Colombo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ஒப்பந்த மதிப்பு / Contract Value (LKR) *</label>
+                        <input type="number" id="proj-budget" required min="0" step="any" placeholder="25000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">நிலை / Status</label>
+                        <select id="proj-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white">
+                            <option value="Ongoing">நடைபெறுகிறது (Ongoing)</option>
+                            <option value="Finishing">இறுதிக்கட்டம் (Finishing)</option>
+                            <option value="Completed">முடிவடைந்தது (Completed)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeProjectModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">ரத்து (Cancel)</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-900 bg-amber-400 hover:bg-amber-500 transition shadow-sm">சேமிக்கவும் (Save Project)</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-lg border-b border-slate-800 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+                <!-- Brand Logo -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-amber-400 text-slate-900 p-2 rounded-xl shadow-inner">
+                            <i data-lucide="hard-hat" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg font-extrabold tracking-tight text-white">BuildTrack <span class="text-amber-400">LK</span></span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-amber-300 px-2 py-0.5 rounded-md border border-slate-700">Cloud Ready</span>
+                            </div>
+                            <p class="text-xs text-slate-400">கன்ஸ்ட்ரக்ஷன் வரவு - செலவு & சைட் கணக்கு மேலாண்மை</p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Quick Actions -->
+                    <div class="flex items-center gap-1.5 md:hidden">
+                        <button onclick="openBackupModal()" title="Cloud & Google Drive Backup" class="p-2 bg-sky-500/20 text-sky-300 border border-sky-500/40 rounded-xl font-semibold text-xs flex items-center gap-1">
+                            <i data-lucide="cloud" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="openProjectModal()" title="New Project" class="p-2 bg-amber-400 text-slate-900 rounded-xl font-semibold text-xs flex items-center gap-1">
+                            <i data-lucide="folder-plus" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="window.print()" title="Print Report" class="p-2 bg-slate-800 text-slate-200 rounded-xl border border-slate-700">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Project Selector & Global Controls -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="flex items-center bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 flex-1 sm:flex-initial min-w-[230px]">
+                        <i data-lucide="building-2" class="w-4 h-4 text-amber-400 mr-2 shrink-0"></i>
+                        <div class="flex-1 min-w-0">
+                            <label for="project-selector" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">தற்போதைய ப்ராஜெக்ட் / Active Project</label>
+                            <select id="project-selector" onchange="switchProject(this.value)" class="w-full bg-transparent text-sm font-bold text-white focus:outline-none truncate cursor-pointer">
+                                <!-- Populated via JS -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <button onclick="openProjectModal()" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs transition shadow-sm">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>புதிய ப்ராஜெக்ட்</span>
+                    </button>
+
+                    <button onclick="openProjectModal(true)" title="Edit Current Project" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                    </button>
+
+                    <button onclick="openBackupModal()" title="Cloud Sync & Google Drive Backup" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition shadow-sm">
+                        <i data-lucide="cloud" class="w-4 h-4"></i>
+                        <span id="cloud-status-label">Cloud & Drive</span>
+                    </button>
+
+                    <button onclick="exportProjectCSV()" title="Export to Excel / CSV" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition shadow-sm">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Excel / CSV</span>
+                    </button>
+
+                    <button onclick="window.print()" title="Print Summary Report" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Print</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cloud & Google Drive Backup Modal -->
+    <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-sky-100 text-sky-700 rounded-xl">
+                        <i data-lucide="cloud-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">கிளவுட் & Google Drive பேக்கப்</h3>
+                        <p class="text-xs text-slate-500">Cloud Sync & Safe Backup Management</p>
+                    </div>
+                </div>
+                <button onclick="closeBackupModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Live Cloud Status Box -->
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold text-slate-700">தானியங்கி கிளவுட் சேமிப்பு (Auto Cloud Sync)</span>
+                        <span id="modal-cloud-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">இணைக்கப்படுகிறது...</span>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed mt-1">
+                        நீங்கள் பதிவு செய்யும் ஒவ்வொரு வரவு, மெட்டீரியல் பில் மற்றும் சப்-கான்ட்ராக்ட் கணக்குகளும் உடனுக்குடன் கிளவுட்டில் பாதுகாப்பாகச் சேமிக்கப்படும்.
+                    </p>
+                    <div class="mt-2.5 pt-2.5 border-t border-slate-200/80 flex items-center justify-between text-[11px]">
+                        <span class="text-slate-500">உங்கள் கணக்கு ID (Account ID):</span>
+                        <code id="cloud-user-id" class="font-mono font-bold text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200 select-all">Loading...</code>
+                    </div>
+                </div>
+
+                <!-- Google Drive Backup Section -->
+                <div class="p-4 rounded-xl bg-sky-50/60 border border-sky-200 space-y-3">
+                    <div>
+                        <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                            <i data-lucide="hard-drive" class="w-4 h-4 text-sky-600"></i>
+                            <span>Google Drive-ல் பாதுகாப்பாகச் சேமிக்க (Backup & Restore)</span>
+                        </h4>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            உங்கள் அனைத்துப் ப்ராஜெக்ட்களின் முழுத் தரவையும் ஒரு பேக்கப் ஃபைலாக (<code>.json</code>) டவுன்லோட் செய்து உங்கள் <strong>Google Drive</strong>-ல் சேமித்து வைக்கலாம்.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        <button onclick="downloadDriveBackup()" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition shadow-sm">
+                            <i data-lucide="download-cloud" class="w-4 h-4"></i>
+                            <span>Backup ஃபைல் டவுன்லோட்</span>
+                        </button>
+
+                        <label class="cursor-pointer flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs transition shadow-sm">
+                            <i data-lucide="upload-cloud" class="w-4 h-4 text-sky-600"></i>
+                            <span>Backup ஃபைல் ஏற்றுக (Restore)</span>
+                            <input type="file" id="restore-backup-input" accept=".json" onchange="handleRestoreBackup(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-4 mt-4 border-t border-slate-100">
+                <button onclick="closeBackupModal()" class="px-5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">மூடுக (Close)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Active Project Banner -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center shrink-0 font-extrabold text-lg shadow-sm" id="banner-avatar">
+                    LH
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 id="banner-project-name" class="text-lg sm:text-xl font-extrabold text-slate-900">Luxury House - Mannar</h1>
+                        <span id="banner-status" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Ongoing</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mt-1">
+                        <span class="flex items-center gap-1"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i> கிளைண்ட்: <strong id="banner-client" class="text-slate-700">-</strong></span>
+                        <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> இடம்: <strong id="banner-location" class="text-slate-700">-</strong></span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center no-print">
+                <button onclick="resetToSampleData()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1.5" title="Load Sample Construction Data">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>மாதிரி தரவு (Sample Data)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 5 Key Financial KPI Cards (வரவு - செலவு Summary) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- 1. Contract Value -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">ஒப்பந்த மதிப்பு</span>
+                    <div class="p-2 rounded-xl bg-slate-100 text-slate-700">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 mb-0.5">Total Contract Value</p>
+                <p id="kpi-contract" class="text-lg xl:text-xl font-extrabold text-slate-900 tabular-nums">Rs. 0.00</p>
+                <div class="mt-2 text-[11px] text-slate-500 flex items-center justify-between">
+                    <span>வரவேண்டிய மீதி:</span>
+                    <span id="kpi-receivable" class="font-bold text-slate-700 tabular-nums">Rs. 0</span>
+                </div>
+            </div>
+
+            <!-- 2. Total Client Payments Received (வரவு) -->
+            <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-emerald-500"></div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-emerald-700 uppercase tracking-wide">மொத்த வரவு (Income)</span>
+                    <div class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+                        <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 mb-0.5">Client Payments Received</p>
+                <p id="kpi-income" class="text-lg xl:text-xl font-extrabold text-emerald-600 tabular-nums">Rs. 0.00</p>
+                <div class="mt-2">
+                    <div class="w-full bg-slate-100 rounded-full h-1.5">
+                        <div id="kpi-income-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="kpi-income-pct" class="text-[11px] text-slate-500 mt-1 text-right tabular-nums">0% பெறப்பட்டது</p>
+                </div>
+            </div>
+
+            <!-- 3. Total Expenses (செலவு) -->
+            <div class="bg-white rounded-2xl p-4 border border-rose-200 shadow-sm relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-rose-500"></div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-rose-700 uppercase tracking-wide">மொத்த செலவு (Expense)</span>
+                    <div class="p-2 rounded-xl bg-rose-50 text-rose-600">
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 mb-0.5">Materials + Subs + Site Extras</p>
+                <p id="kpi-expense" class="text-lg xl:text-xl font-extrabold text-rose-600 tabular-nums">Rs. 0.00</p>
+                <div class="mt-2 text-[11px] text-slate-500 flex items-center justify-between">
+                    <span>பட்ஜெட் பயன்பாடு:</span>
+                    <span id="kpi-budget-used-pct" class="font-bold text-rose-600 tabular-nums">0%</span>
+                </div>
+            </div>
+
+            <!-- 4. 3-Way Expense Split -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-bold text-slate-600 uppercase tracking-wide">செலவு பிரிவுகள் (3-Way)</span>
+                    <div class="p-1.5 rounded-xl bg-amber-50 text-amber-600">
+                        <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="space-y-1 mt-1">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-slate-500 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span>மெட்டீரியல்:</span>
+                        <span id="kpi-material-total" class="font-bold text-slate-800 tabular-nums">Rs. 0</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-slate-500 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>சப்-கான்ட்ராக்ட்:</span>
+                        <span id="kpi-sub-total" class="font-bold text-slate-800 tabular-nums">Rs. 0</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-slate-500 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-teal-500"></span>இதர & வாடகை:</span>
+                        <span id="kpi-extra-total" class="font-bold text-slate-800 tabular-nums">Rs. 0</span>
+                    </div>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 mt-2.5 flex overflow-hidden">
+                    <div id="split-mat-bar" class="bg-amber-500 h-2 transition-all duration-500" style="width: 34%"></div>
+                    <div id="split-sub-bar" class="bg-indigo-500 h-2 transition-all duration-500" style="width: 33%"></div>
+                    <div id="split-extra-bar" class="bg-teal-500 h-2 transition-all duration-500" style="width: 33%"></div>
+                </div>
+            </div>
+
+            <!-- 5. Net Cash Balance (கையிருப்பு) -->
+            <div id="kpi-balance-card" class="bg-slate-900 text-white rounded-2xl p-4 border border-slate-800 shadow-md relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-amber-400 uppercase tracking-wide">கையிருப்பு (Balance)</span>
+                    <div class="p-2 rounded-xl bg-slate-800 text-amber-400">
+                        <i data-lucide="wallet" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 mb-0.5">வரவு - செலவு (Net Cash)</p>
+                <p id="kpi-balance" class="text-lg xl:text-xl font-extrabold text-emerald-400 tabular-nums">Rs. 0.00</p>
+                <p id="kpi-balance-note" class="text-[11px] text-slate-300 mt-2">கைவசம் உள்ள தொகை (Surplus)</p>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm flex overflow-x-auto gap-1 no-print" aria-label="Tabs">
+            <button onclick="switchTab('overview')" id="tab-btn-overview" class="tab-btn flex-1 min-w-[135px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-sm">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                <span>சுருக்கம் (Overview)</span>
+            </button>
+            <button onclick="switchTab('client')" id="tab-btn-client" class="tab-btn flex-1 min-w-[155px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+                <i data-lucide="hand-coins" class="w-4 h-4 text-emerald-600"></i>
+                <span>1. கிளைண்ட் வரவு</span>
+            </button>
+            <button onclick="switchTab('material')" id="tab-btn-material" class="tab-btn flex-1 min-w-[155px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+                <i data-lucide="truck" class="w-4 h-4 text-amber-600"></i>
+                <span>2. மெட்டீரியல்</span>
+            </button>
+            <button onclick="switchTab('subcontractor')" id="tab-btn-subcontractor" class="tab-btn flex-1 min-w-[165px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+                <i data-lucide="users" class="w-4 h-4 text-indigo-600"></i>
+                <span>3. சப்-கான்ட்ராக்ட்</span>
+            </button>
+            <button onclick="switchTab('extra')" id="tab-btn-extra" class="tab-btn flex-1 min-w-[180px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+                <i data-lucide="zap" class="w-4 h-4 text-teal-600"></i>
+                <span>4. இதர & வாடகை (Extras)</span>
+            </button>
+        </nav>
+
+        <!-- ==================== TAB 1: OVERVIEW (சுருக்கம்) ==================== -->
+        <div id="tab-overview" class="tab-panel space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Subcontractor Trade Breakdown Chart -->
+                <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-sm font-extrabold text-slate-900">சப்-கான்ட்ராக்ட் செலவுகள்</h2>
+                            <p class="text-[11px] text-slate-500">By Trade (Foundation, Masonry, etc.)</p>
+                        </div>
+                        <span id="overview-sub-badge" class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold tabular-nums">Rs. 0</span>
+                    </div>
+                    <div id="trade-breakdown-list" class="space-y-3">
+                        <!-- Dynamically populated progress bars -->
+                    </div>
+                </div>
+
+                <!-- Material Category Breakdown -->
+                <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-sm font-extrabold text-slate-900">மெட்டீரியல் செலவு விபரம்</h2>
+                            <p class="text-[11px] text-slate-500">By Category (Cement, Steel, Sand, etc.)</p>
+                        </div>
+                        <span id="overview-mat-badge" class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-700 text-xs font-bold tabular-nums">Rs. 0</span>
+                    </div>
+                    <div id="material-breakdown-list" class="space-y-2.5">
+                        <!-- Dynamically populated material categories -->
+                    </div>
+                </div>
+
+                <!-- Extra & Site Overheads Breakdown -->
+                <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-sm font-extrabold text-slate-900">இதர & வாடகை செலவுகள்</h2>
+                            <p class="text-[11px] text-slate-500">Extra Labour, Rent, Electricity & Water</p>
+                        </div>
+                        <span id="overview-extra-badge" class="px-2.5 py-1 rounded-xl bg-teal-50 text-teal-700 text-xs font-bold tabular-nums">Rs. 0</span>
+                    </div>
+                    <div id="extra-breakdown-list" class="space-y-2.5">
+                        <!-- Dynamically populated extra overhead categories -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Cashflow Ledger (சமீபத்திய வரவு - செலவு பதிவுகள்) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">சமீபத்திய வரவு - செலவு நடவடிக்கைகள் (Recent Cashflow Ledger)</h2>
+                        <p class="text-xs text-slate-500">அனைத்து வரவு மற்றும் செலவுகளின் ஒருங்கிணைந்த பட்டியல்</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 no-print">
+                        <button onclick="switchTab('client')" class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl transition">+ வரவு</button>
+                        <button onclick="switchTab('material')" class="text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-xl transition">+ மெட்டீரியல்</button>
+                        <button onclick="switchTab('subcontractor')" class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl transition">+ சப்-கான்ட்ராக்ட்</button>
+                        <button onclick="switchTab('extra')" class="text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-xl transition">+ இதர செலவு</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-4 font-bold">திகதி (Date)</th>
+                                <th class="py-3 px-4 font-bold">வகை (Type)</th>
+                                <th class="py-3 px-4 font-bold">விபரம் (Description / Bill / Trade)</th>
+                                <th class="py-3 px-4 font-bold text-right">வரவு / In (LKR)</th>
+                                <th class="py-3 px-4 font-bold text-right">செலவு / Out (LKR)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-ledger-tbody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: CLIENT PAYMENTS (வரவு) ==================== -->
+        <div id="tab-client" class="tab-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Add Client Payment Form -->
+                <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm h-fit no-print">
+                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+                        <div class="p-2 bg-emerald-100 text-emerald-700 rounded-xl">
+                            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 id="client-form-title" class="text-base font-extrabold text-slate-900">கிளைண்ட் பேமெண்ட் பதிவு (வரவு)</h2>
+                            <p class="text-xs text-slate-500">Record Incoming Client Payment</p>
+                        </div>
+                    </div>
+                    <form id="client-payment-form" class="space-y-3.5">
+                        <input type="hidden" id="cp-id">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">திகதி / Date *</label>
+                            <input type="date" id="cp-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">கட்டம் / Stage or Milestone *</label>
+                            <input type="text" id="cp-stage" required list="stage-suggestions" placeholder="உ-ம்: Advance / Foundation / Roof Slab" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <datalist id="stage-suggestions">
+                                <option value="Advance Payment (முற்பணம்)">
+                                <option value="Foundation Stage (அத்திவார கட்டம்)">
+                                <option value="Ground Floor Wall & Lintel">
+                                <option value="First Floor Roof Slab (ஸ்லாப் கட்டம்)">
+                                <option value="Plastering & Wiring Stage">
+                                <option value="Tiling & Finishing Stage">
+                                <option value="Final Handover Settlement">
+                            </datalist>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">செலுத்திய முறை / Mode *</label>
+                                <select id="cp-mode" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                    <option value="Cash">Cash (பணம்)</option>
+                                    <option value="Cheque">Cheque (காசோலை)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ரசீது / Ref No</label>
+                                <input type="text" id="cp-ref" placeholder="REC-001 / CHQ#" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">தொகை / Amount (LKR) *</label>
+                            <input type="number" id="cp-amount" required min="1" step="any" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-emerald-700 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">குறிப்பு / Notes</label>
+                            <input type="text" id="cp-notes" placeholder="மேலதிக விபரம்..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button type="submit" id="cp-submit-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm">
+                                வரவு சேமிக்கவும் (Save)
+                            </button>
+                            <button type="button" id="cp-cancel-edit" onclick="resetClientForm()" class="hidden py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+                                ரத்து
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Client Payments List -->
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">கிளைண்ட் பேமெண்ட் பட்டியல் (Client Payments History)</h2>
+                            <p class="text-xs text-slate-500">மொத்த வரவு: <strong id="cp-table-total" class="text-emerald-600 tabular-nums">Rs. 0.00</strong></p>
+                        </div>
+                        <div class="relative no-print">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="cp-search" oninput="renderClientTable()" placeholder="தேடுக (Stage / Ref)..." class="pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 w-full sm:w-56">
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3 px-4 font-bold">திகதி</th>
+                                    <th class="py-3 px-4 font-bold">கட்டம் (Milestone)</th>
+                                    <th class="py-3 px-4 font-bold">முறை / Ref</th>
+                                    <th class="py-3 px-4 font-bold text-right">தொகை (LKR)</th>
+                                    <th class="py-3 px-4 font-bold text-center no-print">செயல்</th>
+                                </tr>
+                            </thead>
+                            <tbody id="client-payments-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 3: MATERIAL EXPENSES (மெட்டீரியல் செலவு) ==================== -->
+        <div id="tab-material" class="tab-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Add Material Bill Form -->
+                <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm h-fit no-print">
+                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+                        <div class="p-2 bg-amber-100 text-amber-700 rounded-xl">
+                            <i data-lucide="receipt" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 id="mat-form-title" class="text-base font-extrabold text-slate-900">மெட்டீரியல் பில் பதிவு</h2>
+                            <p class="text-xs text-slate-500">Record Material Purchase & Bill No</p>
+                        </div>
+                    </div>
+                    <form id="material-form" class="space-y-3.5">
+                        <input type="hidden" id="mat-id">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">திகதி / Date *</label>
+                                <input type="date" id="mat-date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">பில் நம்பர் / Bill No *</label>
+                                <input type="text" id="mat-bill" required placeholder="INV-4521" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">மெட்டீரியல் வகை / Category *</label>
+                            <select id="mat-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="Cement (சிமெண்ட்)">Cement (சிமெண்ட்)</option>
+                                <option value="Sand & Metal (மணல் & ஜல்லி)">Sand & Metal (மணல் & ஜல்லி)</option>
+                                <option value="Steel / Reinforcement (கம்பி)">Steel / Reinforcement (கம்பி)</option>
+                                <option value="Bricks / Blocks (செங்கல் / பிளாக்)">Bricks / Blocks (செங்கல் / பிளாக்)</option>
+                                <option value="Timber & Plywood (மரம் / பலகை)">Timber & Plywood (மரம் / பலகை)</option>
+                                <option value="Tiles & Sanitary (டைல்ஸ் & பாத்ரூம்)">Tiles & Sanitary (டைல்ஸ் & பாத்ரூம்)</option>
+                                <option value="Paint & Putty (பெயிண்ட்)">Paint & Putty (பெயிண்ட்)</option>
+                                <option value="Electrical & Plumbing Items">Electrical & Plumbing Items</option>
+                                <option value="Hardware & Other (ஹார்ட்வேர்)">Hardware & Other (ஹார்ட்வேர்)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">கடை / சப்ளையர் பெயர் (Supplier) *</label>
+                            <input type="text" id="mat-supplier" required placeholder="உ-ம்: Jaffna Hardware / Lanka Tiles" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">பில் தொகை / Amount (LKR) *</label>
+                            <input type="number" id="mat-amount" required min="1" step="any" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-amber-700 tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">பொருட்கள் விபரம் / Notes</label>
+                            <input type="text" id="mat-notes" placeholder="உ-ம்: 50 Bags Tokyo Super Cement" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button type="submit" id="mat-submit-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm transition shadow-sm">
+                                பில் சேமிக்கவும் (Save Bill)
+                            </button>
+                            <button type="button" id="mat-cancel-edit" onclick="resetMaterialForm()" class="hidden py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+                                ரத்து
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Material Bills List -->
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">மெட்டீரியல் பில்கள் பட்டியல் (Material Bills)</h2>
+                            <p class="text-xs text-slate-500">மொத்த மெட்டீரியல் செலவு: <strong id="mat-table-total" class="text-amber-600 tabular-nums">Rs. 0.00</strong></p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 no-print">
+                            <select id="mat-filter-cat" onchange="renderMaterialTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="ALL">அனைத்து வகைகள் (All)</option>
+                                <option value="Cement (சிமெண்ட்)">Cement</option>
+                                <option value="Sand & Metal (மணல் & ஜல்லி)">Sand & Metal</option>
+                                <option value="Steel / Reinforcement (கம்பி)">Steel</option>
+                                <option value="Bricks / Blocks (செங்கல் / பிளாக்)">Bricks / Blocks</option>
+                                <option value="Timber & Plywood (மரம் / பலகை)">Timber & Plywood</option>
+                                <option value="Tiles & Sanitary (டைல்ஸ் & பாத்ரூம்)">Tiles & Sanitary</option>
+                                <option value="Paint & Putty (பெயிண்ட்)">Paint & Putty</option>
+                                <option value="Electrical & Plumbing Items">Electrical & Plumbing</option>
+                                <option value="Hardware & Other (ஹார்ட்வேர்)">Hardware & Other</option>
+                            </select>
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="mat-search" oninput="renderMaterialTable()" placeholder="பில் நம்பர் / கடை..." class="pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 w-44">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3 px-4 font-bold">திகதி</th>
+                                    <th class="py-3 px-4 font-bold">பில் எண் (Bill #)</th>
+                                    <th class="py-3 px-4 font-bold">வகை & விபரம்</th>
+                                    <th class="py-3 px-4 font-bold">சப்ளையர்</th>
+                                    <th class="py-3 px-4 font-bold text-right">தொகை (LKR)</th>
+                                    <th class="py-3 px-4 font-bold text-center no-print">செயல்</th>
+                                </tr>
+                            </thead>
+                            <tbody id="material-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 4: SUBCONTRACTOR PAYMENTS (சப்-கான்ட்ராக்ட்டர்ஸ்) ==================== -->
+        <div id="tab-subcontractor" class="tab-panel hidden space-y-6">
+            <!-- Quick Trade Summary Pills -->
+            <div id="sub-trade-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <!-- Populated dynamically with Foundation, Masonry, Shuttering, Painting, Electrical, Plumbing -->
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Add Subcontractor Payment Form -->
+                <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm h-fit no-print">
+                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+                        <div class="p-2 bg-indigo-100 text-indigo-700 rounded-xl">
+                            <i data-lucide="hard-hat" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 id="sub-form-title" class="text-base font-extrabold text-slate-900">சப்-கான்ட்ராக்ட் பேமெண்ட்</h2>
+                            <p class="text-xs text-slate-500">Record Subcontractor Trade Payment</p>
+                        </div>
+                    </div>
+                    <form id="subcontractor-form" class="space-y-3.5">
+                        <input type="hidden" id="sub-id">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">திகதி / Date *</label>
+                            <input type="date" id="sub-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">வேலைப் பிரிவு / Work Trade *</label>
+                            <input type="text" id="sub-trade" required list="sub-trade-list" placeholder="தேர்ந்தெடுக்கவும் அல்லது தட்டச்சு செய்க..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <datalist id="sub-trade-list">
+                                <option value="Foundation (அத்திவார வேலை)">
+                                <option value="Masonry Work (மேசனரி வொர்க்)">
+                                <option value="Shuttering & Bar Bending (ஷட்டரிங்)">
+                                <option value="Plastering (பூச்சு வேலை)">
+                                <option value="Roofing & Ceiling (கூரை வேலை)">
+                                <option value="Tiling & Granite (டைல்ஸ் வேலை)">
+                                <option value="Painting (பெயிண்டிங்)">
+                                <option value="Electrical (எலக்ட்ரிசிட்டி)">
+                                <option value="Plumbing (பிளம்பிங்)">
+                                <option value="Carpentry & Aluminium (மரவேலை)">
+                                <option value="Other Labour (இதர வேலைகள்)">
+                            </datalist>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">சப்-கான்ட்ராக்ட்டர் பெயர் / Name *</label>
+                            <input type="text" id="sub-name" required placeholder="உ-ம்: மேஸ்திரி ரவி / Kumar Electricals" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">பேமெண்ட் வகை / Payment Type</label>
+                            <select id="sub-paytype" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="Stage Payment (கட்டப் பணம்)">Stage Payment (கட்டப் பணம்)</option>
+                                <option value="Advance (முற்பணம்)">Advance (முற்பணம்)</option>
+                                <option value="Weekly Labour (வாரச் சம்பளம்)">Weekly Labour (வாரச் சம்பளம்)</option>
+                                <option value="Final Settlement (இறுதித் தீர்வு)">Final Settlement (இறுதித் தீர்வு)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">வழங்கிய தொகை / Amount (LKR) *</label>
+                            <input type="number" id="sub-amount" required min="1" step="any" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-indigo-700 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">குறிப்பு / Notes</label>
+                            <input type="text" id="sub-notes" placeholder="உ-ம்: Ground floor slab shuttering" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button type="submit" id="sub-submit-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition shadow-sm">
+                                பேமெண்ட் சேமிக்கவும் (Save)
+                            </button>
+                            <button type="button" id="sub-cancel-edit" onclick="resetSubForm()" class="hidden py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+                                ரத்து
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Subcontractor Payments Table -->
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">சப்-கான்ட்ராக்ட்டர் பேமெண்ட் விபரம்</h2>
+                            <p class="text-xs text-slate-500">மொத்த சப்-கான்ட்ராக்ட் செலவு: <strong id="sub-table-total" class="text-indigo-600 tabular-nums">Rs. 0.00</strong></p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 no-print">
+                            <select id="sub-filter-trade" onchange="renderSubTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="ALL">அனைத்து வேலைகள் (All Trades)</option>
+                                <!-- Populated dynamically -->
+                            </select>
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="sub-search" oninput="renderSubTable()" placeholder="பெயர் தேடுக..." class="pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 w-40">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3 px-4 font-bold">திகதி</th>
+                                    <th class="py-3 px-4 font-bold">வேலைப் பிரிவு (Trade)</th>
+                                    <th class="py-3 px-4 font-bold">சப்-கான்ட்ராக்ட்டர்</th>
+                                    <th class="py-3 px-4 font-bold">வகை</th>
+                                    <th class="py-3 px-4 font-bold text-right">தொகை (LKR)</th>
+                                    <th class="py-3 px-4 font-bold text-center no-print">செயல்</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subcontractor-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 5: EXTRA & SITE OVERHEAD EXPENSES (இதர & வாடகை செலவுகள்) ==================== -->
+        <div id="tab-extra" class="tab-panel hidden space-y-6">
+            <!-- Quick Category Summary Cards -->
+            <div id="extra-category-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <!-- Populated dynamically with Extra Labour, Site Clearance, Shuttering Rent, Electricity, Water, Transport -->
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Add Extra / Site Overhead Expense Form -->
+                <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm h-fit no-print">
+                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+                        <div class="p-2 bg-teal-100 text-teal-700 rounded-xl">
+                            <i data-lucide="zap" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 id="extra-form-title" class="text-base font-extrabold text-slate-900">இதர & வாடகை செலவு பதிவு</h2>
+                            <p class="text-xs text-slate-500">Extra Labour, Rent, Electricity & Water</p>
+                        </div>
+                    </div>
+                    <form id="extra-expense-form" class="space-y-3.5">
+                        <input type="hidden" id="ext-id">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">திகதி / Date *</label>
+                                <input type="date" id="ext-date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ரசீது எண் / Ref No</label>
+                                <input type="text" id="ext-ref" placeholder="CEB-09 / VOU-12" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">செலவு வகை / Overhead Category *</label>
+                            <input type="text" id="ext-category" required list="extra-category-list" placeholder="தேர்ந்தெடுக்கவும் அல்லது தட்டச்சு செய்க..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <datalist id="extra-category-list">
+                                <option value="Extra Labour (கூடுதல் ஆட்கூலி)">
+                                <option value="Site Clearance & Debris Removal (சுத்தம் செய்தல்)">
+                                <option value="Shuttering & Equipment Rent (ஷட்டரிங் / மிஷின் வாடகை)">
+                                <option value="Site Electricity Bills (மின்சார கட்டணம்)">
+                                <option value="Site Water Bills / Water Supply (தண்ணீர் கட்டணம்)">
+                                <option value="Transport & Other Misc. Expenses (போக்குவரத்து & இதர)">
+                            </datalist>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">விபரம் / Worker or Vendor Name *</label>
+                            <input type="text" id="ext-desc" required placeholder="உ-ம்: 4 Daily Helpers / Jack Props Rent / CEB Bill" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">தொகை / Amount (LKR) *</label>
+                            <input type="number" id="ext-amount" required min="1" step="any" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-teal-700 tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">குறிப்பு / Notes</label>
+                            <input type="text" id="ext-notes" placeholder="உ-ம்: 15 days jack rent / Site debris JCB 3 hrs" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button type="submit" id="ext-submit-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition shadow-sm">
+                                செலவு சேமிக்கவும் (Save)
+                            </button>
+                            <button type="button" id="ext-cancel-edit" onclick="resetExtraForm()" class="hidden py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+                                ரத்து
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Extra Expenses Table -->
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">இதர & சைட் செலவுகள் பட்டியல் (Extra & Overhead Expenses)</h2>
+                            <p class="text-xs text-slate-500">மொத்த இதர செலவு: <strong id="ext-table-total" class="text-teal-600 tabular-nums">Rs. 0.00</strong></p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 no-print">
+                            <select id="ext-filter-cat" onchange="renderExtraTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option value="ALL">அனைத்து வகைகள் (All Overheads)</option>
+                                <!-- Populated dynamically -->
+                            </select>
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="ext-search" oninput="renderExtraTable()" placeholder="தேடுக (Worker / Bill)..." class="pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500 w-44">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3 px-4 font-bold">திகதி</th>
+                                    <th class="py-3 px-4 font-bold">செலவு வகை (Category)</th>
+                                    <th class="py-3 px-4 font-bold">விபரம் (Description)</th>
+                                    <th class="py-3 px-4 font-bold">Ref / ரசீது</th>
+                                    <th class="py-3 px-4 font-bold text-right">தொகை (LKR)</th>
+                                    <th class="py-3 px-4 font-bold text-center no-print">செயல்</th>
+                                </tr>
+                            </thead>
+                            <tbody id="extra-expenses-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 no-print">
+        <p>BuildTrack LK — Residential & Luxury House Construction Financial Tracker (LKR). தரவுகள் கிளவுட்டில் பாதுகாப்பாக ஒத்திசைக்கப்படுகின்றன (Cloud Synced).</p>
+    </footer>
+
+    <script>
+        // Pre-bind window handlers so inline onclick attributes work immediately even before module scripts finish loading
+        window.openBackupModal = function() {
+            const modal = document.getElementById('backup-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                if (window.lucide) window.lucide.createIcons();
+            }
+        };
+        window.closeBackupModal = function() {
+            const modal = document.getElementById('backup-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. STATE MANAGEMENT & SAMPLE DATA (LKR - Sri Lankan Construction Context)
+        // =========================================================================
+        const DEFAULT_DATA = {
+            activeProjectId: 'proj_1',
+            projects: [
+                {
+                    id: 'proj_1',
+                    name: 'Luxury Two-Storey House - Mannar',
+                    client: 'Mr. K. Senthilnathan',
+                    location: 'Uppukulam, Mannar',
+                    budget: 28500000,
+                    status: 'Ongoing'
+                },
+                {
+                    id: 'proj_2',
+                    name: 'Modern Residence - Jaffna',
+                    client: 'Dr. R. Vijayakumar',
+                    location: 'Nallur, Jaffna',
+                    budget: 19500000,
+                    status: 'Finishing'
+                }
+            ],
+            clientPayments: [
+                { id: 'cp_1', projectId: 'proj_1', date: '2026-09-02', stage: 'Advance Payment (முற்பணம்)', mode: 'Bank Transfer', ref: 'BOC-88412', amount: 5000000, notes: 'Initial mobilization advance' },
+                { id: 'cp_2', projectId: 'proj_1', date: '2026-10-05', stage: 'Foundation Stage (அத்திவார கட்டம்)', mode: 'Bank Transfer', ref: 'BOC-90145', amount: 4500000, notes: 'Plinth beam & foundation completion' },
+                { id: 'cp_3', projectId: 'proj_1', date: '2026-11-12', stage: 'First Floor Roof Slab (ஸ்லாப் கட்டம்)', mode: 'Cheque', ref: 'CHQ-441092', amount: 4000000, notes: 'Ground floor masonry & slab stage' },
+                { id: 'cp_4', projectId: 'proj_2', date: '2026-08-15', stage: 'Advance & Structural Stage', mode: 'Bank Transfer', ref: 'COM-77120', amount: 12000000, notes: '1st & 2nd stage combined' }
+            ],
+            materials: [
+                { id: 'mat_1', projectId: 'proj_1', date: '2026-09-06', billNo: 'INV-1042', category: 'Cement (சிமெண்ட்)', supplier: 'Mannar Multi Hardware', amount: 460000, notes: '200 Bags Tokyo Super Cement @ Rs. 2,300' },
+                { id: 'mat_2', projectId: 'proj_1', date: '2026-09-10', billNo: 'INV-1089', category: 'Steel / Reinforcement (கம்பி)', supplier: 'Lanwa Steel Distributors', amount: 1180000, notes: '16mm, 12mm & 10mm Tor Steel (4.5 Tons)' },
+                { id: 'mat_3', projectId: 'proj_1', date: '2026-09-14', billNo: 'BILL-309', category: 'Sand & Metal (மணல் & ஜல்லி)', supplier: 'Aruvi Aru River Sand Supply', amount: 540000, notes: '12 Cubes River Sand & 8 Cubes 3/4 Metal' },
+                { id: 'mat_4', projectId: 'proj_1', date: '2026-10-12', billNo: 'INV-2215', category: 'Bricks / Blocks (செங்கல் / பிளாக்)', supplier: 'Vavuniya Clay Bricks', amount: 620000, notes: '18,000 Wire-cut Bricks' },
+                { id: 'mat_5', projectId: 'proj_1', date: '2026-10-28', billNo: 'INV-2490', category: 'Timber & Plywood (மரம் / பலகை)', supplier: 'Northern Timber Depot', amount: 385000, notes: 'Formwork plywood sheets & runners' },
+                { id: 'mat_6', projectId: 'proj_1', date: '2026-11-15', billNo: 'INV-3104', category: 'Electrical & Plumbing Items', supplier: 'Orange Electric & S-Lon Dealer', amount: 495000, notes: 'Conduit pipes, S-Lon PVC & DB boxes' },
+                { id: 'mat_7', projectId: 'proj_2', date: '2026-10-20', billNo: 'LT-8891', category: 'Tiles & Sanitary (டைல்ஸ் & பாத்ரூம்)', supplier: 'Lanka Tiles Showroom', amount: 1850000, notes: '2x2 Porcelain floor tiles & Rocell fittings' }
+            ],
+            subcontractors: [
+                { id: 'sub_1', projectId: 'proj_1', date: '2026-09-25', trade: 'Foundation (அத்திவார வேலை)', name: 'மேஸ்திரி செல்வம் குழு', payType: 'Final Settlement (இறுதித் தீர்வு)', amount: 850000, notes: 'Excavation, PCC, footing & rubble masonry' },
+                { id: 'sub_2', projectId: 'proj_1', date: '2026-10-18', trade: 'Shuttering & Bar Bending (ஷட்டரிங்)', name: 'கணேஷ் ஷட்டரிங் வொர்க்ஸ்', payType: 'Stage Payment (கட்டப் பணம்)', amount: 680000, notes: 'Columns, beams & 1st floor slab shuttering' },
+                { id: 'sub_3', projectId: 'proj_1', date: '2026-11-02', trade: 'Masonry Work (மேசனரி வொர்க்)', name: 'மேஸ்திரி ரவி & டீம்', payType: 'Stage Payment (கட்டப் பணம்)', amount: 1120000, notes: 'Ground & First floor brick work' },
+                { id: 'sub_4', projectId: 'proj_1', date: '2026-11-16', trade: 'Electrical (எலக்ட்ரிசிட்டி)', name: 'குமார் எலக்ட்ரிக்கல்ஸ்', payType: 'Advance (முற்பணம்)', amount: 240000, notes: 'Slab piping & wall chasing 1st stage' },
+                { id: 'sub_5', projectId: 'proj_1', date: '2026-11-18', trade: 'Plumbing (பிளம்பிங்)', name: 'அருள் பிளம்பிங் சர்வீஸ்', payType: 'Advance (முற்பணம்)', amount: 210000, notes: 'Bathroom concealed piping & drainage' },
+                { id: 'sub_6', projectId: 'proj_1', date: '2026-11-20', trade: 'Painting (பெயிண்டிங்)', name: 'ரமேஷ் பெயிண்டிங் கான்ட்ராக்ட்', payType: 'Advance (முற்பணம்)', amount: 150000, notes: 'Exterior primer & putty advance' },
+                { id: 'sub_7', projectId: 'proj_2', date: '2026-11-05', trade: 'Painting (பெயிண்டிங்)', name: 'ரமேஷ் பெயிண்டிங் கான்ட்ராக்ட்', payType: 'Stage Payment (கட்டப் பணம்)', amount: 420000, notes: 'Interior luxury emulsion & putty' }
+            ],
+            extraExpenses: [
+                { id: 'ext_1', projectId: 'proj_1', date: '2026-09-04', category: 'Site Clearance & Debris Removal (சுத்தம் செய்தல்)', desc: 'JCB Land Clearing & 3 Daily Helpers', ref: 'VOU-01', amount: 65000, notes: 'Bushes & topsoil clearing before setting out' },
+                { id: 'ext_2', projectId: 'proj_1', date: '2026-10-01', category: 'Site Electricity Bills (மின்சார கட்டணம்)', desc: 'CEB Temporary Connection & Sept Bill', ref: 'CEB-8812', amount: 28500, notes: '3-phase site meter & monthly usage' },
+                { id: 'ext_3', projectId: 'proj_1', date: '2026-10-15', category: 'Site Water Bills / Water Supply (தண்ணீர் கட்டணம்)', desc: 'NWSDB Bill & 4 Water Bowsers for Curing', ref: 'WB-402', amount: 34000, notes: 'Slab & brickwork water curing' },
+                { id: 'ext_4', projectId: 'proj_1', date: '2026-11-08', category: 'Shuttering & Equipment Rent (ஷட்டரிங் / மிஷின் வாடகை)', desc: 'Mannar Scaffolding & Jack Props Rent', ref: 'RNT-119', amount: 145000, notes: '120 Acrow jacks & concrete mixer 20 days' },
+                { id: 'ext_5', projectId: 'proj_1', date: '2026-11-19', category: 'Extra Labour (கூடுதல் ஆட்கூலி)', desc: '5 Extra Helpers - Material Unloading & Shifting', ref: 'WAG-14', amount: 42500, notes: 'Steel & brick shifting to 1st floor' },
+                { id: 'ext_6', projectId: 'proj_2', date: '2026-11-10', category: 'Site Clearance & Debris Removal (சுத்தம் செய்தல்)', desc: 'Tractor Debris Removal & Final Cleaning', ref: 'VOU-19', amount: 38000, notes: 'Construction waste disposal' }
+            ]
+        };
+
+        const LOCAL_STORAGE_KEY = 'buildtrack-lk-state-v1';
+        function loadInitialState() {
+            try {
+                const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+                        return {
+                            activeProjectId: parsed.activeProjectId || parsed.projects[0].id,
+                            projects: parsed.projects,
+                            clientPayments: parsed.clientPayments || [],
+                            materials: parsed.materials || [],
+                            subcontractors: parsed.subcontractors || [],
+                            extraExpenses: parsed.extraExpenses || []
+                        };
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load local BuildTrack data:', error);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+        let appState = loadInitialState();
+        let currentTab = 'overview';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeSnapshot = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        function updateCloudUI(status, userIdText = '') {
+            const labelEl = document.getElementById('cloud-status-label');
+            const badgeEl = document.getElementById('modal-cloud-badge');
+            const uidEl = document.getElementById('cloud-user-id');
+
+            if (uidEl && userIdText) {
+                uidEl.textContent = userIdText;
+            }
+
+            if (status === 'synced') {
+                if (labelEl) labelEl.textContent = 'Cloud Synced ✓';
+                if (badgeEl) {
+                    badgeEl.textContent = 'இணைக்கப்பட்டுள்ளது (Live Sync)';
+                    badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
+                }
+            } else if (status === 'saving') {
+                if (labelEl) labelEl.textContent = 'Saving...';
+                if (badgeEl) {
+                    badgeEl.textContent = 'சேமிக்கப்படுகிறது...';
+                    badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+                }
+            } else if (status === 'local') {
+                if (labelEl) labelEl.textContent = 'Saved on Device';
+                if (badgeEl) {
+                    badgeEl.textContent = 'இந்த சாதனத்தில் சேமிக்கப்பட்டது (Local Save)';
+                    badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700';
+                }
+            } else {
+                if (labelEl) labelEl.textContent = 'Offline Mode';
+                if (badgeEl) {
+                    badgeEl.textContent = 'உள்ளூர் சேமிப்பு (Local Storage)';
+                    badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700';
+                }
+            }
+        }
+
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateCloudUI('offline', 'Local-Session');
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (!user) return;
+                    currentUser = user;
+                    updateCloudUI('synced', user.uid);
+
+                    const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'constructionTracker', 'mainState');
+                    if (unsubscribeSnapshot) unsubscribeSnapshot();
+
+                    unsubscribeSnapshot = onSnapshot(docRef, (docSnap) => {
+                        if (docSnap.exists()) {
+                            const cloudData = docSnap.data();
+                            if (cloudData && Array.isArray(cloudData.projects) && cloudData.projects.length > 0) {
+                                appState = {
+                                    activeProjectId: cloudData.activeProjectId || cloudData.projects[0].id,
+                                    projects: cloudData.projects,
+                                    clientPayments: cloudData.clientPayments || [],
+                                    materials: cloudData.materials || [],
+                                    subcontractors: cloudData.subcontractors || [],
+                                    extraExpenses: cloudData.extraExpenses || []
+                                };
+                                renderAll();
+                            }
+                        } else {
+                            // Initialize cloud document with default data on first run
+                            saveState();
+                        }
+                        updateCloudUI('synced', user.uid);
+                    }, (error) => {
+                        console.error('Cloud listener error:', error);
+                        updateCloudUI('offline', user.uid);
+                    });
+                });
+            } catch (err) {
+                console.error('Cloud initialization failed:', err);
+                updateCloudUI('offline', 'Session-Mode');
+            }
+        }
+
+        async function saveState() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+            } catch (storageError) {
+                console.error('Local save failed:', storageError);
+                showToast('சாதனத்தில் சேமிக்க முடியவில்லை. Browser storage-ஐ சரிபார்க்கவும்.', 'error');
+            }
+            if (!db || !currentUser) {
+                updateCloudUI('local', 'This device');
+                return;
+            }
+            try {
+                updateCloudUI('saving');
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'constructionTracker', 'mainState');
+                await setDoc(docRef, {
+                    ...appState,
+                    updatedAt: new Date().toISOString()
+                });
+                updateCloudUI('synced', currentUser.uid);
+            } catch (e) {
+                console.error('Error saving to cloud:', e);
+                showToast('கிளவுட் சேமிப்பில் பிழை ஏற்பட்டது', 'error');
+            }
+        }
+
+        function openBackupModal() {
+            const modal = document.getElementById('backup-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeBackupModal() {
+            const modal = document.getElementById('backup-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function downloadDriveBackup() {
+            const backupPayload = {
+                app: 'BuildTrack LK',
+                exportedAt: new Date().toISOString(),
+                data: appState
+            };
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `BuildTrack_LK_Backup_${getTodayISO()}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Backup ஃபைல் டவுன்லோட் ஆனது! இதை Google Drive-ல் சேமிக்கவும்.');
+        }
+
+        function handleRestoreBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const restored = parsed.data ? parsed.data : parsed;
+                    if (!restored || !Array.isArray(restored.projects) || restored.projects.length === 0) {
+                        showToast('தவறான Backup ஃபைல்!', 'error');
+                        return;
+                    }
+                    customConfirm(
+                        'Backup தரவை மீட்டமைக்கவா?',
+                        'தற்போதைய கணக்குகளுக்குப் பதிலாக இந்த Backup ஃபைலில் உள்ள தரவுகள் ஏற்றப்படும். தொடரலாமா?',
+                        () => {
+                            appState = {
+                                activeProjectId: restored.activeProjectId || restored.projects[0].id,
+                                projects: restored.projects,
+                                clientPayments: restored.clientPayments || [],
+                                materials: restored.materials || [],
+                                subcontractors: restored.subcontractors || [],
+                                extraExpenses: restored.extraExpenses || []
+                            };
+                            saveState();
+                            renderAll();
+                            closeBackupModal();
+                            showToast('Backup தரவுகள் வெற்றிகரமாக மீட்டமைக்கப்பட்டன!');
+                        }
+                    );
+                } catch (err) {
+                    showToast('ஃபைலைப் படிப்பதில் பிழை ஏற்பட்டது!', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // Expose functions to global window for inline HTML event handlers
+        Object.assign(window, {
+            switchTab,
+            switchProject,
+            openProjectModal,
+            closeProjectModal,
+            resetToSampleData,
+            exportProjectCSV,
+            filterByTradeCard,
+            filterByExtraCard,
+            editClientPayment,
+            resetClientForm,
+            deleteClientPayment,
+            editMaterial,
+            resetMaterialForm,
+            deleteMaterial,
+            editSubcontractor,
+            resetSubForm,
+            deleteSubcontractor,
+            editExtraExpense,
+            resetExtraForm,
+            deleteExtraExpense,
+            renderClientTable,
+            renderMaterialTable,
+            renderSubTable,
+            renderExtraTable,
+            openBackupModal,
+            closeBackupModal,
+            downloadDriveBackup,
+            handleRestoreBackup
+        });
+
+        // =========================================================================
+        // 2. UTILITY & HELPER FUNCTIONS
+        // =========================================================================
+        function getTodayISO() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatLKR(amount, compact = false) {
+            const num = Number(amount) || 0;
+            if (compact) {
+                if (Math.abs(num) >= 1000000) {
+                    return 'Rs. ' + (num / 1000000).toFixed(2) + 'M';
+                }
+                if (Math.abs(num) >= 1000) {
+                    return 'Rs. ' + (num / 1000).toFixed(1) + 'K';
+                }
+            }
+            return 'Rs. ' + num.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+            toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 border border-slate-700/50 transition-all duration-300`;
+            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function customConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            okBtn.onclick = () => {
+                cleanup();
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+            cancelBtn.onclick = cleanup;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function resetToSampleData() {
+            customConfirm(
+                'மாதிரி தரவை மீட்டமைக்கவா?',
+                'தற்போதைய தரவுகளுக்குப் பதிலாக ஆரம்ப மாதிரி கன்ஸ்ட்ரக்ஷன் கணக்குகள் (Sample Data) ஏற்றப்படும். தொடரலாமா?',
+                () => {
+                    appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                    saveState();
+                    renderAll();
+                    showToast('மாதிரி தரவு (Sample Data) மீட்டமைக்கப்பட்டது!');
+                }
+            );
+        }
+
+        // =========================================================================
+        // 3. TAB SWITCHING LOGIC
+        // =========================================================================
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+
+            const targetPanel = document.getElementById('tab-' + tabName);
+            if (targetPanel) {
+                targetPanel.classList.remove('hidden');
+            }
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-slate-900', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+
+            const activeBtn = document.getElementById('tab-btn-' + tabName);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                activeBtn.classList.add('bg-slate-900', 'text-white', 'shadow-sm');
+            }
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 4. PROJECT MANAGEMENT (Multi-Project Support)
+        // =========================================================================
+        function getActiveProject() {
+            let proj = appState.projects.find(p => p.id === appState.activeProjectId);
+            if (!proj) {
+                proj = appState.projects[0];
+                appState.activeProjectId = proj.id;
+            }
+            return proj;
+        }
+
+        function renderProjectSelector() {
+            const selector = document.getElementById('project-selector');
+            selector.innerHTML = appState.projects.map(p =>
+                `<option value="${escapeHTML(p.id)}" class="bg-slate-900 text-white" ${p.id === appState.activeProjectId ? 'selected' : ''}>${escapeHTML(p.name)}</option>`
+            ).join('');
+
+            const active = getActiveProject();
+            document.getElementById('banner-project-name').textContent = active.name;
+            document.getElementById('banner-client').textContent = active.client;
+            document.getElementById('banner-location').textContent = active.location;
+            document.getElementById('banner-status').textContent = active.status;
+
+            const initials = active.name
+                .split(' ')
+                .slice(0, 2)
+                .map(w => w[0] || '')
+                .join('')
+                .toUpperCase() || 'PR';
+            document.getElementById('banner-avatar').textContent = initials;
+
+            // Update Print Header Info
+            const printInfoEl = document.getElementById('print-project-info');
+            const printDateEl = document.getElementById('print-date');
+            if (printInfoEl) {
+                printInfoEl.textContent = `Project: ${active.name} | Client: ${active.client} | Location: ${active.location}`;
+            }
+            if (printDateEl) {
+                printDateEl.textContent = `Generated: ${getTodayISO()}`;
+            }
+        }
+
+        function switchProject(projectId) {
+            appState.activeProjectId = projectId;
+            saveState();
+            resetClientForm();
+            resetMaterialForm();
+            resetSubForm();
+            resetExtraForm();
+            renderAll();
+            showToast('ப்ராஜெக்ட் மாற்றப்பட்டது');
+        }
+
+        function openProjectModal(isEdit = false) {
+            const modal = document.getElementById('project-modal');
+            const form = document.getElementById('project-form');
+            form.reset();
+
+            if (isEdit) {
+                const active = getActiveProject();
+                document.getElementById('project-modal-title').textContent = 'ப்ராஜெக்ட் திருத்தம் / Edit Project';
+                document.getElementById('proj-id').value = active.id;
+                document.getElementById('proj-name').value = active.name;
+                document.getElementById('proj-client').value = active.client;
+                document.getElementById('proj-location').value = active.location;
+                document.getElementById('proj-budget').value = active.budget;
+                document.getElementById('proj-status').value = active.status;
+            } else {
+                document.getElementById('project-modal-title').textContent = 'புதிய ப்ராஜெக்ட் / New Project';
+                document.getElementById('proj-id').value = '';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeProjectModal() {
+            const modal = document.getElementById('project-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('project-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('proj-id').value;
+            const projData = {
+                id: id || 'proj_' + Date.now(),
+                name: document.getElementById('proj-name').value.trim(),
+                client: document.getElementById('proj-client').value.trim(),
+                location: document.getElementById('proj-location').value.trim(),
+                budget: parseFloat(document.getElementById('proj-budget').value) || 0,
+                status: document.getElementById('proj-status').value
+            };
+
+            if (id) {
+                const idx = appState.projects.findIndex(p => p.id === id);
+                if (idx !== -1) appState.projects[idx] = projData;
+                showToast('ப்ராஜெக்ட் விவரங்கள் புதுப்பிக்கப்பட்டன');
+            } else {
+                appState.projects.push(projData);
+                appState.activeProjectId = projData.id;
+                showToast('புதிய ப்ராஜெக்ட் உருவாக்கப்பட்டது!');
+            }
+
+            saveState();
+            closeProjectModal();
+            renderAll();
+        });
+
+        // =========================================================================
+        // 5. DASHBOARD CALCULATIONS & BREAKDOWNS
+        // =========================================================================
+        function renderDashboard() {
+            const active = getActiveProject();
+            const pid = active.id;
+
+            const projClientPayments = appState.clientPayments.filter(x => x.projectId === pid);
+            const projMaterials = appState.materials.filter(x => x.projectId === pid);
+            const projSubs = appState.subcontractors.filter(x => x.projectId === pid);
+            const projExtras = (appState.extraExpenses || []).filter(x => x.projectId === pid);
+
+            const totalIncome = projClientPayments.reduce((sum, item) => sum + Number(item.amount), 0);
+            const totalMaterial = projMaterials.reduce((sum, item) => sum + Number(item.amount), 0);
+            const totalSub = projSubs.reduce((sum, item) => sum + Number(item.amount), 0);
+            const totalExtra = projExtras.reduce((sum, item) => sum + Number(item.amount), 0);
+            const totalExpense = totalMaterial + totalSub + totalExtra;
+            const netBalance = totalIncome - totalExpense;
+            const contractValue = Number(active.budget) || 0;
+            const receivable = Math.max(0, contractValue - totalIncome);
+
+            // Update KPI Cards
+            document.getElementById('kpi-contract').textContent = formatLKR(contractValue);
+            document.getElementById('kpi-receivable').textContent = formatLKR(receivable, true);
+
+            document.getElementById('kpi-income').textContent = formatLKR(totalIncome);
+            const incomePct = contractValue > 0 ? Math.min(100, Math.round((totalIncome / contractValue) * 100)) : 0;
+            document.getElementById('kpi-income-bar').style.width = incomePct + '%';
+            document.getElementById('kpi-income-pct').textContent = `${incomePct}% பெறப்பட்டது`;
+
+            document.getElementById('kpi-expense').textContent = formatLKR(totalExpense);
+            const budgetUsedPct = contractValue > 0 ? Math.round((totalExpense / contractValue) * 100) : 0;
+            document.getElementById('kpi-budget-used-pct').textContent = `${budgetUsedPct}%`;
+
+            document.getElementById('kpi-material-total').textContent = formatLKR(totalMaterial, true);
+            document.getElementById('kpi-sub-total').textContent = formatLKR(totalSub, true);
+            document.getElementById('kpi-extra-total').textContent = formatLKR(totalExtra, true);
+
+            const matPct = totalExpense > 0 ? (totalMaterial / totalExpense) * 100 : 34;
+            const subPct = totalExpense > 0 ? (totalSub / totalExpense) * 100 : 33;
+            const extraPct = totalExpense > 0 ? (totalExtra / totalExpense) * 100 : 33;
+            document.getElementById('split-mat-bar').style.width = matPct + '%';
+            document.getElementById('split-sub-bar').style.width = subPct + '%';
+            document.getElementById('split-extra-bar').style.width = extraPct + '%';
+
+            // Net Balance Styling
+            const balanceEl = document.getElementById('kpi-balance');
+            const balanceNoteEl = document.getElementById('kpi-balance-note');
+            balanceEl.textContent = formatLKR(netBalance);
+            if (netBalance >= 0) {
+                balanceEl.className = 'text-lg xl:text-xl font-extrabold text-emerald-400 tabular-nums';
+                balanceNoteEl.textContent = 'கைவசம் உள்ள தொகை (Cash in Hand)';
+            } else {
+                balanceEl.className = 'text-lg xl:text-xl font-extrabold text-rose-400 tabular-nums';
+                balanceNoteEl.textContent = 'கூடுதல் செலவு (Deficit / Over-spent)';
+            }
+
+            // Overview Badges
+            document.getElementById('overview-sub-badge').textContent = formatLKR(totalSub);
+            document.getElementById('overview-mat-badge').textContent = formatLKR(totalMaterial);
+            document.getElementById('overview-extra-badge').textContent = formatLKR(totalExtra);
+
+            // Render Subcontractor Trade Breakdown
+            renderTradeBreakdown(projSubs, totalSub);
+
+            // Render Material Category Breakdown
+            renderMaterialBreakdown(projMaterials, totalMaterial);
+
+            // Render Extra & Overhead Breakdown
+            renderExtraBreakdown(projExtras, totalExtra);
+
+            // Render Combined Cashflow Ledger
+            renderCombinedLedger(projClientPayments, projMaterials, projSubs, projExtras);
+        }
+
+        function renderTradeBreakdown(projSubs, totalSub) {
+            const container = document.getElementById('trade-breakdown-list');
+            const cardsContainer = document.getElementById('sub-trade-cards');
+
+            const keyTrades = [
+                'Foundation (அத்திவார வேலை)',
+                'Masonry Work (மேசனரி வொர்க்)',
+                'Shuttering & Bar Bending (ஷட்டரிங்)',
+                'Painting (பெயிண்டிங்)',
+                'Electrical (எலக்ட்ரிசிட்டி)',
+                'Plumbing (பிளம்பிங்)'
+            ];
+
+            const tradeTotals = {};
+            keyTrades.forEach(t => tradeTotals[t] = 0);
+            projSubs.forEach(s => {
+                tradeTotals[s.trade] = (tradeTotals[s.trade] || 0) + Number(s.amount);
+            });
+
+            // Sort trades by amount descending, keeping non-zero first
+            const sortedTrades = Object.entries(tradeTotals)
+                .filter(([_, amt]) => amt > 0)
+                .sort((a, b) => b[1] - a[1]);
+
+            // Populate dynamic filter dropdown for Subcontractors (includes custom trades)
+            const subFilterSelect = document.getElementById('sub-filter-trade');
+            const currentSubFilter = subFilterSelect.value || 'ALL';
+            const allUniqueTrades = Array.from(new Set([...keyTrades, ...projSubs.map(s => s.trade)]));
+            subFilterSelect.innerHTML = `<option value="ALL">அனைத்து வேலைகள் (All Trades)</option>` +
+                allUniqueTrades.map(t => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('');
+            subFilterSelect.value = allUniqueTrades.includes(currentSubFilter) ? currentSubFilter : 'ALL';
+
+            if (sortedTrades.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">இதுவரை சப்-கான்ட்ராக்ட் பதிவுகள் இல்லை.</p>`;
+            } else {
+                container.innerHTML = sortedTrades.map(([trade, amt]) => {
+                    const pct = totalSub > 0 ? Math.round((amt / totalSub) * 100) : 0;
+                    return `
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="flex justify-between items-center text-xs mb-1">
+                                <span class="font-bold text-slate-700 truncate pr-2">${escapeHTML(trade)}</span>
+                                <span class="font-extrabold text-indigo-700 tabular-nums shrink-0">${formatLKR(amt)}</span>
+                            </div>
+                            <div class="w-full bg-slate-200/70 rounded-full h-1.5">
+                                <div class="bg-indigo-500 h-1.5 rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Render Top Trade Summary Cards in Subcontractor Tab
+            const highlightTrades = [
+                { key: 'Foundation (அத்திவார வேலை)', short: 'Foundation / அத்திவாரம்' },
+                { key: 'Masonry Work (மேசனரி வொர்க்)', short: 'Masonry / மேசனரி' },
+                { key: 'Shuttering & Bar Bending (ஷட்டரிங்)', short: 'Shuttering / ஷட்டரிங்' },
+                { key: 'Painting (பெயிண்டிங்)', short: 'Painting / பெயிண்டிங்' },
+                { key: 'Electrical (எலக்ட்ரிசிட்டி)', short: 'Electrical / எலக்ட்ரிக்' },
+                { key: 'Plumbing (பிளம்பிங்)', short: 'Plumbing / பிளம்பிங்' }
+            ];
+
+            cardsContainer.innerHTML = highlightTrades.map(ht => {
+                const val = tradeTotals[ht.key] || 0;
+                return `
+                    <div onclick="filterByTradeCard('${escapeHTML(ht.key)}')" class="cursor-pointer rounded-xl p-3 border border-indigo-100 bg-indigo-50/40 hover:bg-indigo-50 hover:shadow-sm transition">
+                        <p class="text-[11px] font-bold text-indigo-900 truncate">${ht.short}</p>
+                        <p class="text-sm font-extrabold text-indigo-700 tabular-nums mt-1">${formatLKR(val, true)}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterByTradeCard(tradeKey) {
+            const select = document.getElementById('sub-filter-trade');
+            select.value = (select.value === tradeKey) ? 'ALL' : tradeKey;
+            renderSubTable();
+        }
+
+        function renderMaterialBreakdown(projMaterials, totalMaterial) {
+            const container = document.getElementById('material-breakdown-list');
+            const catTotals = {};
+            projMaterials.forEach(m => {
+                catTotals[m.category] = (catTotals[m.category] || 0) + Number(m.amount);
+            });
+
+            const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+            if (sortedCats.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">இதுவரை மெட்டீரியல் பில்கள் பதிவு செய்யப்படவில்லை.</p>`;
+                return;
+            }
+
+            container.innerHTML = sortedCats.map(([cat, amt]) => {
+                const pct = totalMaterial > 0 ? Math.round((amt / totalMaterial) * 100) : 0;
+                return `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span class="font-bold text-slate-700 truncate pr-2">${escapeHTML(cat)}</span>
+                            <span class="font-extrabold text-amber-700 tabular-nums shrink-0">${formatLKR(amt)}</span>
+                        </div>
+                        <div class="w-full bg-slate-200/70 rounded-full h-1.5">
+                            <div class="bg-amber-500 h-1.5 rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderExtraBreakdown(projExtras, totalExtra) {
+            const container = document.getElementById('extra-breakdown-list');
+            const cardsContainer = document.getElementById('extra-category-cards');
+
+            const defaultCategories = [
+                'Extra Labour (கூடுதல் ஆட்கூலி)',
+                'Site Clearance & Debris Removal (சுத்தம் செய்தல்)',
+                'Shuttering & Equipment Rent (ஷட்டரிங் / மிஷின் வாடகை)',
+                'Site Electricity Bills (மின்சார கட்டணம்)',
+                'Site Water Bills / Water Supply (தண்ணீர் கட்டணம்)',
+                'Transport & Other Misc. Expenses (போக்குவரத்து & இதர)'
+            ];
+
+            const catTotals = {};
+            defaultCategories.forEach(c => catTotals[c] = 0);
+            projExtras.forEach(item => {
+                catTotals[item.category] = (catTotals[item.category] || 0) + Number(item.amount);
+            });
+
+            // Populate dynamic filter dropdown (includes custom categories)
+            const filterSelect = document.getElementById('ext-filter-cat');
+            const currentFilter = filterSelect.value || 'ALL';
+            const allUniqueCats = Array.from(new Set([...defaultCategories, ...projExtras.map(e => e.category)]));
+            filterSelect.innerHTML = `<option value="ALL">அனைத்து வகைகள் (All Overheads)</option>` +
+                allUniqueCats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+            filterSelect.value = allUniqueCats.includes(currentFilter) ? currentFilter : 'ALL';
+
+            const sortedCats = Object.entries(catTotals)
+                .filter(([_, amt]) => amt > 0)
+                .sort((a, b) => b[1] - a[1]);
+
+            if (sortedCats.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">இதுவரை இதர & வாடகை செலவுகள் பதிவு செய்யப்படவில்லை.</p>`;
+            } else {
+                container.innerHTML = sortedCats.map(([cat, amt]) => {
+                    const pct = totalExtra > 0 ? Math.round((amt / totalExtra) * 100) : 0;
+                    return `
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="flex justify-between items-center text-xs mb-1">
+                                <span class="font-bold text-slate-700 truncate pr-2">${escapeHTML(cat)}</span>
+                                <span class="font-extrabold text-teal-700 tabular-nums shrink-0">${formatLKR(amt)}</span>
+                            </div>
+                            <div class="w-full bg-slate-200/70 rounded-full h-1.5">
+                                <div class="bg-teal-500 h-1.5 rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Render Top Summary Cards inside Extra Expenses Tab
+            const highlightCats = [
+                { key: 'Extra Labour (கூடுதல் ஆட்கூலி)', short: 'Extra Labour / ஆட்கூலி', color: 'border-teal-200 bg-teal-50/50 text-teal-900' },
+                { key: 'Site Clearance & Debris Removal (சுத்தம் செய்தல்)', short: 'Site Clearance / சுத்தம்', color: 'border-emerald-200 bg-emerald-50/50 text-emerald-900' },
+                { key: 'Shuttering & Equipment Rent (ஷட்டரிங் / மிஷின் வாடகை)', short: 'Shuttering / Machine Rent', color: 'border-indigo-200 bg-indigo-50/50 text-indigo-900' },
+                { key: 'Site Electricity Bills (மின்சார கட்டணம்)', short: 'Electricity / மின்சாரம்', color: 'border-amber-200 bg-amber-50/50 text-amber-900' },
+                { key: 'Site Water Bills / Water Supply (தண்ணீர் கட்டணம்)', short: 'Water Supply / தண்ணீர்', color: 'border-sky-200 bg-sky-50/50 text-sky-900' },
+                { key: 'Transport & Other Misc. Expenses (போக்குவரத்து & இதர)', short: 'Transport & Misc / இதர', color: 'border-slate-200 bg-slate-100/70 text-slate-900' }
+            ];
+
+            cardsContainer.innerHTML = highlightCats.map(hc => {
+                const val = catTotals[hc.key] || 0;
+                return `
+                    <div onclick="filterByExtraCard('${escapeHTML(hc.key)}')" class="cursor-pointer rounded-xl p-3 border ${hc.color} hover:shadow-sm transition">
+                        <p class="text-[11px] font-bold truncate">${hc.short}</p>
+                        <p class="text-sm font-extrabold tabular-nums mt-1">${formatLKR(val, true)}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterByExtraCard(catKey) {
+            const select = document.getElementById('ext-filter-cat');
+            select.value = (select.value === catKey) ? 'ALL' : catKey;
+            renderExtraTable();
+        }
+
+        function renderCombinedLedger(clientPayments, materials, subs, extras = []) {
+            const tbody = document.getElementById('recent-ledger-tbody');
+            const combined = [
+                ...clientPayments.map(c => ({
+                    date: c.date,
+                    type: 'CLIENT_IN',
+                    badge: 'வரவு (Client)',
+                    badgeClass: 'bg-emerald-100 text-emerald-800',
+                    desc: `${c.stage} (${c.mode}${c.ref ? ' • ' + c.ref : ''})`,
+                    inAmt: Number(c.amount),
+                    outAmt: 0
+                })),
+                ...materials.map(m => ({
+                    date: m.date,
+                    type: 'MATERIAL_OUT',
+                    badge: 'மெட்டீரியல்',
+                    badgeClass: 'bg-amber-100 text-amber-800',
+                    desc: `[${m.billNo}] ${m.category} - ${m.supplier}`,
+                    inAmt: 0,
+                    outAmt: Number(m.amount)
+                })),
+                ...subs.map(s => ({
+                    date: s.date,
+                    type: 'SUB_OUT',
+                    badge: 'சப்-கான்ட்ராக்ட்',
+                    badgeClass: 'bg-indigo-100 text-indigo-800',
+                    desc: `${s.trade} — ${s.name} (${s.payType})`,
+                    inAmt: 0,
+                    outAmt: Number(s.amount)
+                })),
+                ...extras.map(ex => ({
+                    date: ex.date,
+                    type: 'EXTRA_OUT',
+                    badge: 'இதர & வாடகை',
+                    badgeClass: 'bg-teal-100 text-teal-800',
+                    desc: `${ex.category} — ${ex.desc}${ex.ref ? ' [' + ex.ref + ']' : ''}`,
+                    inAmt: 0,
+                    outAmt: Number(ex.amount)
+                }))
+            ];
+
+            combined.sort((a, b) => b.date.localeCompare(a.date));
+            const recent = combined.slice(0, 12);
+
+            if (recent.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">பதிவுகள் எதுவும் இல்லை. மேலே உள்ள டேப்களைப் பயன்படுத்தி வரவு அல்லது செலவுகளைச் சேர்க்கவும்.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = recent.map(row => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3 px-4 text-xs font-medium text-slate-600 tabular-nums whitespace-nowrap">${escapeHTML(row.date)}</td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${row.badgeClass}">${row.badge}</span>
+                    </td>
+                    <td class="py-3 px-4 text-xs font-semibold text-slate-800">${escapeHTML(row.desc)}</td>
+                    <td class="py-3 px-4 text-xs font-extrabold text-emerald-600 text-right tabular-nums whitespace-nowrap">
+                        ${row.inAmt > 0 ? formatLKR(row.inAmt) : '-'}
+                    </td>
+                    <td class="py-3 px-4 text-xs font-extrabold text-rose-600 text-right tabular-nums whitespace-nowrap">
+                        ${row.outAmt > 0 ? formatLKR(row.outAmt) : '-'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // =========================================================================
+        // 6. CLIENT PAYMENTS CRUD (வரவு)
+        // =========================================================================
+        document.getElementById('client-payment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('cp-id').value;
+            const entry = {
+                id: id || 'cp_' + Date.now(),
+                projectId: appState.activeProjectId,
+                date: document.getElementById('cp-date').value,
+                stage: document.getElementById('cp-stage').value.trim(),
+                mode: document.getElementById('cp-mode').value,
+                ref: document.getElementById('cp-ref').value.trim(),
+                amount: parseFloat(document.getElementById('cp-amount').value) || 0,
+                notes: document.getElementById('cp-notes').value.trim()
+            };
+
+            if (id) {
+                const idx = appState.clientPayments.findIndex(x => x.id === id);
+                if (idx !== -1) appState.clientPayments[idx] = entry;
+                showToast('கிளைண்ட் வரவு புதுப்பிக்கப்பட்டது');
+            } else {
+                appState.clientPayments.push(entry);
+                showToast('புதிய கிளைண்ட் வரவு சேர்க்கப்பட்டது!');
+            }
+
+            saveState();
+            resetClientForm();
+            renderAll();
+        });
+
+        function editClientPayment(id) {
+            const item = appState.clientPayments.find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('cp-id').value = item.id;
+            document.getElementById('cp-date').value = item.date;
+            document.getElementById('cp-stage').value = item.stage;
+            document.getElementById('cp-mode').value = item.mode;
+            document.getElementById('cp-ref').value = item.ref;
+            document.getElementById('cp-amount').value = item.amount;
+            document.getElementById('cp-notes').value = item.notes;
+
+            document.getElementById('client-form-title').textContent = 'வரவு பதிவைத் திருத்துக';
+            document.getElementById('cp-submit-btn').textContent = 'புதுப்பிக்கவும் (Update)';
+            document.getElementById('cp-cancel-edit').classList.remove('hidden');
+        }
+
+        function resetClientForm() {
+            document.getElementById('client-payment-form').reset();
+            document.getElementById('cp-id').value = '';
+            document.getElementById('cp-date').value = getTodayISO();
+            document.getElementById('client-form-title').textContent = 'கிளைண்ட் பேமெண்ட் பதிவு (வரவு)';
+            document.getElementById('cp-submit-btn').textContent = 'வரவு சேமிக்கவும் (Save)';
+            document.getElementById('cp-cancel-edit').classList.add('hidden');
+        }
+
+        function deleteClientPayment(id) {
+            customConfirm('பதிவை நீக்கவா?', 'இந்த கிளைண்ட் பேமெண்ட் பதிவை நிரந்தரமாக நீக்க விரும்புகிறீர்களா?', () => {
+                appState.clientPayments = appState.clientPayments.filter(x => x.id !== id);
+                saveState();
+                renderAll();
+                showToast('பதிவு நீக்கப்பட்டது');
+            });
+        }
+
+        function renderClientTable() {
+            const tbody = document.getElementById('client-payments-tbody');
+            const query = (document.getElementById('cp-search').value || '').toLowerCase();
+
+            let items = appState.clientPayments
+                .filter(x => x.projectId === appState.activeProjectId)
+                .filter(x => x.stage.toLowerCase().includes(query) || (x.ref && x.ref.toLowerCase().includes(query)) || (x.notes && x.notes.toLowerCase().includes(query)))
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            const total = items.reduce((s, x) => s + Number(x.amount), 0);
+            document.getElementById('cp-table-total').textContent = formatLKR(total);
+
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">கிளைண்ட் வரவு பதிவுகள் எதுவும் இல்லை.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map(item => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-4 text-xs font-medium text-slate-600 tabular-nums whitespace-nowrap">${escapeHTML(item.date)}</td>
+                    <td class="py-3 px-4">
+                        <p class="text-xs font-bold text-slate-900">${escapeHTML(item.stage)}</p>
+                        ${item.notes ? `<p class="text-[11px] text-slate-500">${escapeHTML(item.notes)}</p>` : ''}
+                    </td>
+                    <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">
+                        <span class="font-semibold">${escapeHTML(item.mode)}</span>
+                        ${item.ref ? `<span class="block text-[11px] text-slate-400">Ref: ${escapeHTML(item.ref)}</span>` : ''}
+                    </td>
+                    <td class="py-3 px-4 text-xs font-extrabold text-emerald-600 text-right tabular-nums whitespace-nowrap">${formatLKR(item.amount)}</td>
+                    <td class="py-3 px-4 text-center whitespace-nowrap no-print">
+                        <button onclick="editClientPayment('${item.id}')" class="p-1.5 text-slate-500 hover:text-amber-600 rounded-lg hover:bg-amber-50 transition" title="Edit">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="deleteClientPayment('${item.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="Delete">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 7. MATERIAL BILLS CRUD (மெட்டீரியல் செலவு)
+        // =========================================================================
+        document.getElementById('material-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('mat-id').value;
+            const entry = {
+                id: id || 'mat_' + Date.now(),
+                projectId: appState.activeProjectId,
+                date: document.getElementById('mat-date').value,
+                billNo: document.getElementById('mat-bill').value.trim().toUpperCase(),
+                category: document.getElementById('mat-category').value,
+                supplier: document.getElementById('mat-supplier').value.trim(),
+                amount: parseFloat(document.getElementById('mat-amount').value) || 0,
+                notes: document.getElementById('mat-notes').value.trim()
+            };
+
+            if (id) {
+                const idx = appState.materials.findIndex(x => x.id === id);
+                if (idx !== -1) appState.materials[idx] = entry;
+                showToast('மெட்டீரியல் பில் புதுப்பிக்கப்பட்டது');
+            } else {
+                appState.materials.push(entry);
+                showToast('புதிய மெட்டீரியல் பில் சேர்க்கப்பட்டது!');
+            }
+
+            saveState();
+            resetMaterialForm();
+            renderAll();
+        });
+
+        function editMaterial(id) {
+            const item = appState.materials.find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('mat-id').value = item.id;
+            document.getElementById('mat-date').value = item.date;
+            document.getElementById('mat-bill').value = item.billNo;
+            document.getElementById('mat-category').value = item.category;
+            document.getElementById('mat-supplier').value = item.supplier;
+            document.getElementById('mat-amount').value = item.amount;
+            document.getElementById('mat-notes').value = item.notes;
+
+            document.getElementById('mat-form-title').textContent = 'மெட்டீரியல் பில் திருத்தம்';
+            document.getElementById('mat-submit-btn').textContent = 'புதுப்பிக்கவும் (Update)';
+            document.getElementById('mat-cancel-edit').classList.remove('hidden');
+        }
+
+        function resetMaterialForm() {
+            document.getElementById('material-form').reset();
+            document.getElementById('mat-id').value = '';
+            document.getElementById('mat-date').value = getTodayISO();
+            document.getElementById('mat-form-title').textContent = 'மெட்டீரியல் பில் பதிவு';
+            document.getElementById('mat-submit-btn').textContent = 'பில் சேமிக்கவும் (Save Bill)';
+            document.getElementById('mat-cancel-edit').classList.add('hidden');
+        }
+
+        function deleteMaterial(id) {
+            customConfirm('பில்லை நீக்கவா?', 'இந்த மெட்டீரியல் பில் பதிவை நிரந்தரமாக நீக்க விரும்புகிறீர்களா?', () => {
+                appState.materials = appState.materials.filter(x => x.id !== id);
+                saveState();
+                renderAll();
+                showToast('மெட்டீரியல் பில் நீக்கப்பட்டது');
+            });
+        }
+
+        function renderMaterialTable() {
+            const tbody = document.getElementById('material-tbody');
+            const catFilter = document.getElementById('mat-filter-cat').value;
+            const query = (document.getElementById('mat-search').value || '').toLowerCase();
+
+            let items = appState.materials
+                .filter(x => x.projectId === appState.activeProjectId)
+                .filter(x => catFilter === 'ALL' || x.category === catFilter)
+                .filter(x =>
+                    x.billNo.toLowerCase().includes(query) ||
+                    x.supplier.toLowerCase().includes(query) ||
+                    x.category.toLowerCase().includes(query) ||
+                    (x.notes && x.notes.toLowerCase().includes(query))
+                )
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            const total = items.reduce((s, x) => s + Number(x.amount), 0);
+            document.getElementById('mat-table-total').textContent = formatLKR(total);
+
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">மெட்டீரியல் பில்கள் எதுவும் இல்லை.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map(item => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-4 text-xs font-medium text-slate-600 tabular-nums whitespace-nowrap">${escapeHTML(item.date)}</td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <span class="px-2 py-1 rounded-md bg-slate-100 text-slate-800 font-mono text-xs font-bold">${escapeHTML(item.billNo)}</span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <p class="text-xs font-bold text-slate-900">${escapeHTML(item.category)}</p>
+                        ${item.notes ? `<p class="text-[11px] text-slate-500">${escapeHTML(item.notes)}</p>` : ''}
+                    </td>
+                    <td class="py-3 px-4 text-xs font-medium text-slate-700">${escapeHTML(item.supplier)}</td>
+                    <td class="py-3 px-4 text-xs font-extrabold text-amber-700 text-right tabular-nums whitespace-nowrap">${formatLKR(item.amount)}</td>
+                    <td class="py-3 px-4 text-center whitespace-nowrap no-print">
+                        <button onclick="editMaterial('${item.id}')" class="p-1.5 text-slate-500 hover:text-amber-600 rounded-lg hover:bg-amber-50 transition" title="Edit">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="deleteMaterial('${item.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="Delete">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 8. SUBCONTRACTOR PAYMENTS CRUD (சப்-கான்ட்ராக்ட்டர்ஸ்)
+        // =========================================================================
+        document.getElementById('subcontractor-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('sub-id').value;
+            const entry = {
+                id: id || 'sub_' + Date.now(),
+                projectId: appState.activeProjectId,
+                date: document.getElementById('sub-date').value,
+                trade: document.getElementById('sub-trade').value.trim(),
+                name: document.getElementById('sub-name').value.trim(),
+                payType: document.getElementById('sub-paytype').value,
+                amount: parseFloat(document.getElementById('sub-amount').value) || 0,
+                notes: document.getElementById('sub-notes').value.trim()
+            };
+
+            if (id) {
+                const idx = appState.subcontractors.findIndex(x => x.id === id);
+                if (idx !== -1) appState.subcontractors[idx] = entry;
+                showToast('சப்-கான்ட்ராக்ட் பேமெண்ட் புதுப்பிக்கப்பட்டது');
+            } else {
+                appState.subcontractors.push(entry);
+                showToast('சப்-கான்ட்ராக்ட் பேமெண்ட் சேர்க்கப்பட்டது!');
+            }
+
+            saveState();
+            resetSubForm();
+            renderAll();
+        });
+
+        function editSubcontractor(id) {
+            const item = appState.subcontractors.find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('sub-id').value = item.id;
+            document.getElementById('sub-date').value = item.date;
+            document.getElementById('sub-trade').value = item.trade;
+            document.getElementById('sub-name').value = item.name;
+            document.getElementById('sub-paytype').value = item.payType;
+            document.getElementById('sub-amount').value = item.amount;
+            document.getElementById('sub-notes').value = item.notes;
+
+            document.getElementById('sub-form-title').textContent = 'சப்-கான்ட்ராக்ட் திருத்தம்';
+            document.getElementById('sub-submit-btn').textContent = 'புதுப்பிக்கவும் (Update)';
+            document.getElementById('sub-cancel-edit').classList.remove('hidden');
+        }
+
+        function resetSubForm() {
+            document.getElementById('subcontractor-form').reset();
+            document.getElementById('sub-id').value = '';
+            document.getElementById('sub-date').value = getTodayISO();
+            document.getElementById('sub-form-title').textContent = 'சப்-கான்ட்ராக்ட் பேமெண்ட்';
+            document.getElementById('sub-submit-btn').textContent = 'பேமெண்ட் சேமிக்கவும் (Save)';
+            document.getElementById('sub-cancel-edit').classList.add('hidden');
+        }
+
+        function deleteSubcontractor(id) {
+            customConfirm('பதிவை நீக்கவா?', 'இந்த சப்-கான்ட்ராக்ட்டர் பேமெண்ட் பதிவை நீக்க விரும்புகிறீர்களா?', () => {
+                appState.subcontractors = appState.subcontractors.filter(x => x.id !== id);
+                saveState();
+                renderAll();
+                showToast('பதிவு நீக்கப்பட்டது');
+            });
+        }
+
+        function renderSubTable() {
+            const tbody = document.getElementById('subcontractor-tbody');
+            const tradeFilter = document.getElementById('sub-filter-trade').value;
+            const query = (document.getElementById('sub-search').value || '').toLowerCase();
+
+            let items = appState.subcontractors
+                .filter(x => x.projectId === appState.activeProjectId)
+                .filter(x => tradeFilter === 'ALL' || x.trade === tradeFilter)
+                .filter(x =>
+                    x.name.toLowerCase().includes(query) ||
+                    x.trade.toLowerCase().includes(query) ||
+                    (x.notes && x.notes.toLowerCase().includes(query))
+                )
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            const total = items.reduce((s, x) => s + Number(x.amount), 0);
+            document.getElementById('sub-table-total').textContent = formatLKR(total);
+
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">சப்-கான்ட்ராக்ட்டர் பேமெண்ட் பதிவுகள் எதுவும் இல்லை.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map(item => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-4 text-xs font-medium text-slate-600 tabular-nums whitespace-nowrap">${escapeHTML(item.date)}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 text-xs font-bold inline-block">${escapeHTML(item.trade)}</span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <p class="text-xs font-bold text-slate-900">${escapeHTML(item.name)}</p>
+                        ${item.notes ? `<p class="text-[11px] text-slate-500">${escapeHTML(item.notes)}</p>` : ''}
+                    </td>
+                    <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">${escapeHTML(item.payType)}</td>
+                    <td class="py-3 px-4 text-xs font-extrabold text-indigo-700 text-right tabular-nums whitespace-nowrap">${formatLKR(item.amount)}</td>
+                    <td class="py-3 px-4 text-center whitespace-nowrap no-print">
+                        <button onclick="editSubcontractor('${item.id}')" class="p-1.5 text-slate-500 hover:text-amber-600 rounded-lg hover:bg-amber-50 transition" title="Edit">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="deleteSubcontractor('${item.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="Delete">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 9. EXTRA & SITE OVERHEAD EXPENSES CRUD (இதர & வாடகை செலவுகள்)
+        // =========================================================================
+        document.getElementById('extra-expense-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('ext-id').value;
+            const entry = {
+                id: id || 'ext_' + Date.now(),
+                projectId: appState.activeProjectId,
+                date: document.getElementById('ext-date').value,
+                category: document.getElementById('ext-category').value.trim(),
+                desc: document.getElementById('ext-desc').value.trim(),
+                ref: document.getElementById('ext-ref').value.trim().toUpperCase(),
+                amount: parseFloat(document.getElementById('ext-amount').value) || 0,
+                notes: document.getElementById('ext-notes').value.trim()
+            };
+
+            if (!Array.isArray(appState.extraExpenses)) {
+                appState.extraExpenses = [];
+            }
+
+            if (id) {
+                const idx = appState.extraExpenses.findIndex(x => x.id === id);
+                if (idx !== -1) appState.extraExpenses[idx] = entry;
+                showToast('இதர செலவு பதிவு புதுப்பிக்கப்பட்டது');
+            } else {
+                appState.extraExpenses.push(entry);
+                showToast('புதிய இதர & வாடகை செலவு சேர்க்கப்பட்டது!');
+            }
+
+            saveState();
+            resetExtraForm();
+            renderAll();
+        });
+
+        function editExtraExpense(id) {
+            const item = (appState.extraExpenses || []).find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('ext-id').value = item.id;
+            document.getElementById('ext-date').value = item.date;
+            document.getElementById('ext-category').value = item.category;
+            document.getElementById('ext-desc').value = item.desc;
+            document.getElementById('ext-ref').value = item.ref || '';
+            document.getElementById('ext-amount').value = item.amount;
+            document.getElementById('ext-notes').value = item.notes || '';
+
+            document.getElementById('extra-form-title').textContent = 'இதர செலவு திருத்தம்';
+            document.getElementById('ext-submit-btn').textContent = 'புதுப்பிக்கவும் (Update)';
+            document.getElementById('ext-cancel-edit').classList.remove('hidden');
+        }
+
+        function resetExtraForm() {
+            document.getElementById('extra-expense-form').reset();
+            document.getElementById('ext-id').value = '';
+            document.getElementById('ext-date').value = getTodayISO();
+            document.getElementById('extra-form-title').textContent = 'இதர & வாடகை செலவு பதிவு';
+            document.getElementById('ext-submit-btn').textContent = 'செலவு சேமிக்கவும் (Save)';
+            document.getElementById('ext-cancel-edit').classList.add('hidden');
+        }
+
+        function deleteExtraExpense(id) {
+            customConfirm('பதிவை நீக்கவா?', 'இந்த இதர / வாடகை செலவு பதிவை நீக்க விரும்புகிறீர்களா?', () => {
+                appState.extraExpenses = (appState.extraExpenses || []).filter(x => x.id !== id);
+                saveState();
+                renderAll();
+                showToast('பதிவு நீக்கப்பட்டது');
+            });
+        }
+
+        function renderExtraTable() {
+            const tbody = document.getElementById('extra-expenses-tbody');
+            const catFilter = document.getElementById('ext-filter-cat').value;
+            const query = (document.getElementById('ext-search').value || '').toLowerCase();
+
+            let items = (appState.extraExpenses || [])
+                .filter(x => x.projectId === appState.activeProjectId)
+                .filter(x => catFilter === 'ALL' || x.category === catFilter)
+                .filter(x =>
+                    x.desc.toLowerCase().includes(query) ||
+                    x.category.toLowerCase().includes(query) ||
+                    (x.ref && x.ref.toLowerCase().includes(query)) ||
+                    (x.notes && x.notes.toLowerCase().includes(query))
+                )
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            const total = items.reduce((s, x) => s + Number(x.amount), 0);
+            document.getElementById('ext-table-total').textContent = formatLKR(total);
+
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">இதர & சைட் செலவு பதிவுகள் எதுவும் இல்லை.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map(item => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-4 text-xs font-medium text-slate-600 tabular-nums whitespace-nowrap">${escapeHTML(item.date)}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 text-xs font-bold inline-block">${escapeHTML(item.category)}</span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <p class="text-xs font-bold text-slate-900">${escapeHTML(item.desc)}</p>
+                        ${item.notes ? `<p class="text-[11px] text-slate-500">${escapeHTML(item.notes)}</p>` : ''}
+                    </td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        ${item.ref ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-xs font-semibold">${escapeHTML(item.ref)}</span>` : '<span class="text-xs text-slate-400">-</span>'}
+                    </td>
+                    <td class="py-3 px-4 text-xs font-extrabold text-teal-700 text-right tabular-nums whitespace-nowrap">${formatLKR(item.amount)}</td>
+                    <td class="py-3 px-4 text-center whitespace-nowrap no-print">
+                        <button onclick="editExtraExpense('${item.id}')" class="p-1.5 text-slate-500 hover:text-amber-600 rounded-lg hover:bg-amber-50 transition" title="Edit">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="deleteExtraExpense('${item.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="Delete">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 10. EXPORT TO CSV (EXCEL COMPATIBLE)
+        // =========================================================================
+        function exportProjectCSV() {
+            const active = getActiveProject();
+            const pid = active.id;
+
+            const rows = [
+                ['Project Name', active.name],
+                ['Client Name', active.client],
+                ['Location', active.location],
+                ['Contract Value (LKR)', active.budget],
+                [],
+                ['Date', 'Entry Type', 'Category / Trade / Stage', 'Party / Supplier / Mode', 'Bill / Ref No', 'Income (LKR)', 'Expense (LKR)', 'Notes']
+            ];
+
+            appState.clientPayments.filter(x => x.projectId === pid).forEach(c => {
+                rows.push([c.date, 'Client Payment (Income)', c.stage, c.mode, c.ref || '', c.amount, 0, c.notes || '']);
+            });
+
+            appState.materials.filter(x => x.projectId === pid).forEach(m => {
+                rows.push([m.date, 'Material Expense', m.category, m.supplier, m.billNo, 0, m.amount, m.notes || '']);
+            });
+
+            appState.subcontractors.filter(x => x.projectId === pid).forEach(s => {
+                rows.push([s.date, 'Subcontractor Expense', s.trade, s.name, s.payType, 0, s.amount, s.notes || '']);
+            });
+
+            (appState.extraExpenses || []).filter(x => x.projectId === pid).forEach(ex => {
+                rows.push([ex.date, 'Extra & Site Overhead', ex.category, ex.desc, ex.ref || '', 0, ex.amount, ex.notes || '']);
+            });
+
+            const csvContent = '\uFEFF' + rows.map(r =>
+                r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
+            ).join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const safeName = active.name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            link.href = url;
+            link.download = `${safeName}_accounts_${getTodayISO()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('Excel / CSV அறிக்கை பதிவிறக்கம் செய்யப்பட்டது!');
+        }
+
+        // =========================================================================
+        // 11. INITIALIZE APP
+        // =========================================================================
+        function renderAll() {
+            renderProjectSelector();
+            renderDashboard();
+            renderClientTable();
+            renderMaterialTable();
+            renderSubTable();
+            renderExtraTable();
+            lucide.createIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const today = getTodayISO();
+            document.getElementById('cp-date').value = today;
+            document.getElementById('mat-date').value = today;
+            document.getElementById('sub-date').value = today;
+            document.getElementById('ext-date').value = today;
+            renderAll();
+            initCloudSync();
+        });
+    </script>
+</body>
+</html>
