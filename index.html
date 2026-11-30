@@ -9,12 +9,12 @@
     <!-- Google Fonts: Inter & Noto Sans Tamil -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         body {
-            font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+            font-family: 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif;
             background-color: #f1f5f9;
             color: #0f172a;
         }
@@ -54,6 +54,91 @@
                 border-color: #e2e8f0 !important;
             }
         }
+
+        /* BuildTrack professional construction-management theme */
+        :root {
+            color-scheme: light;
+            --bt-ink: #1d2b3a;
+            --bt-muted: #667384;
+            --bt-line: #dce2e8;
+            --bt-canvas: #f4f6f8;
+            --bt-accent: #c58a35;
+        }
+        body {
+            background: var(--bt-canvas) !important;
+            color: #263342;
+            font-size: 14px;
+            letter-spacing: -0.01em;
+        }
+        header.bg-slate-900 {
+            background: #1d2b3a !important;
+            border-bottom: 1px solid #344354 !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, .12) !important;
+        }
+        header .bg-amber-400 { background: var(--bt-accent) !important; }
+        header .text-amber-400, header .text-amber-300 { color: #e4b66f !important; }
+        .rounded-2xl { border-radius: 10px !important; }
+        .rounded-xl { border-radius: 7px !important; }
+        .rounded-lg { border-radius: 6px !important; }
+        .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl {
+            box-shadow: 0 1px 2px rgba(25, 38, 52, .045) !important;
+        }
+        main { max-width: 1440px !important; }
+        main .bg-white {
+            border-color: var(--bt-line) !important;
+        }
+        main .bg-white.rounded-2xl,
+        main .bg-white.rounded-xl {
+            box-shadow: 0 1px 2px rgba(25, 38, 52, .035) !important;
+        }
+        nav[aria-label="Tabs"] {
+            border-radius: 8px !important;
+            padding: 4px !important;
+            box-shadow: none !important;
+        }
+        .tab-btn {
+            border-radius: 6px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0 !important;
+        }
+        .tab-btn.bg-slate-900 {
+            background: #26394d !important;
+            box-shadow: none !important;
+        }
+        button {
+            font-weight: 600;
+            letter-spacing: 0 !important;
+            box-shadow: none !important;
+        }
+        button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 2px solid rgba(197, 138, 53, .55);
+            outline-offset: 2px;
+        }
+        input, select, textarea {
+            border-radius: 6px !important;
+            border-color: #cbd3dc !important;
+            color: #263342 !important;
+            box-shadow: none !important;
+        }
+        input::placeholder, textarea::placeholder { color: #929daa !important; }
+        table { border-collapse: collapse; }
+        thead th {
+            background: #f2f4f6 !important;
+            color: #536171 !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            letter-spacing: .035em;
+            text-transform: uppercase;
+        }
+        tbody tr { border-bottom: 1px solid #e8ecf0; }
+        tbody tr:hover { background: #f8f9fa !important; }
+        .text-slate-500 { color: var(--bt-muted) !important; }
+        .text-slate-400 { color: #8491a0 !important; }
+        @media (max-width: 640px) {
+            main { padding-top: 16px !important; }
+            header .max-w-7xl { padding-left: 14px !important; padding-right: 14px !important; }
+        }
+
     </style>
 </head>
 <body class="antialiased selection:bg-amber-200 selection:text-slate-900">
@@ -145,7 +230,7 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="text-lg font-extrabold tracking-tight text-white">BuildTrack <span class="text-amber-400">LK</span></span>
-                                <span class="text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-amber-300 px-2 py-0.5 rounded-md border border-slate-700">Cloud Ready</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-amber-300 px-2 py-0.5 rounded-md border border-slate-700">PROJECT & COST CONTROL</span>
                             </div>
                             <p class="text-xs text-slate-400">கன்ஸ்ட்ரக்ஷன் வரவு - செலவு & சைட் கணக்கு மேலாண்மை</p>
                         </div>
