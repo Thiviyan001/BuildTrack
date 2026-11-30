@@ -9,12 +9,12 @@
  <!-- Google Fonts: Inter & Noto Sans Tamil -->
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
- <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+ <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
  <!-- Lucide Icons -->
  <script src="https://unpkg.com/lucide@latest"></script>
  <style>
  body {
- font-family: 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif;
+ font-family: 'IBM Plex Sans', sans-serif;
  background-color: #f1f5f9;
  color: #0f172a;
  }
@@ -139,7 +139,37 @@
  header .max-w-7xl { padding-left: 14px !important; padding-right: 14px !important; }
  }
 
- </style>
+ 
+ /* BuildTrack — professional project controls */
+ :root{--bt-ink:#172536;--bt-navy:#203247;--bt-muted:#687789;--bt-line:#e1e6ec;--bt-canvas:#f3f5f7;--bt-gold:#c28a3d}
+ body{background:var(--bt-canvas)!important;color:#263445;font-family:'IBM Plex Sans',sans-serif}
+ header.bg-slate-900{background:#172536!important;border-bottom:1px solid #344457!important;box-shadow:0 2px 12px rgba(17,31,48,.12)!important}
+ header .bg-amber-400{background:var(--bt-gold)!important} header .text-amber-400,header .text-amber-300{color:#f0c889!important}
+ main{max-width:1480px!important} main .bg-white{border-color:var(--bt-line)!important}
+ main .bg-white.rounded-2xl,main .bg-white.rounded-xl{box-shadow:0 2px 8px rgba(24,39,56,.035)!important}
+ .rounded-2xl{border-radius:11px!important}.rounded-xl{border-radius:8px!important}.rounded-lg{border-radius:6px!important}
+ .shadow-sm,.shadow-md,.shadow-lg,.shadow-xl,.shadow-2xl{box-shadow:0 2px 8px rgba(24,39,56,.055)!important}
+ nav[aria-label="Tabs"]{border-radius:9px!important;padding:5px!important;box-shadow:none!important}
+ .tab-btn{border-radius:7px!important;font-weight:600!important;transition:background .2s ease,color .2s ease,transform .2s ease!important}
+ .tab-btn.bg-slate-900{background:#263c53!important;box-shadow:none!important}
+ button{transition:transform .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease!important}
+ button:hover{transform:translateY(-1px)}button:active{transform:translateY(0) scale(.985)}
+ input,select,textarea{border-radius:7px!important;border-color:#cbd4de!important;box-shadow:none!important}
+ input:focus,select:focus,textarea:focus{border-color:#b88746!important;box-shadow:0 0 0 3px rgba(194,138,61,.12)!important;outline:none!important}
+ thead th{background:#f4f6f8!important;color:#59697b!important;font-size:10px!important;letter-spacing:.06em;text-transform:uppercase}
+ tbody tr{border-bottom:1px solid #e9edf1;transition:background .16s ease}tbody tr:hover{background:#f7f9fb!important}
+ .text-slate-500{color:var(--bt-muted)!important}
+ main>div,main>section{animation:bt-enter .55s cubic-bezier(.2,.75,.25,1) both}
+ main>div:nth-child(1){animation-delay:.03s}main>section:nth-child(2){animation-delay:.09s}
+ main>nav{animation:bt-enter .55s .14s cubic-bezier(.2,.75,.25,1) both}
+ .tab-panel:not(.hidden)>div{animation:bt-enter .42s cubic-bezier(.2,.75,.25,1) both}
+ .tab-panel:not(.hidden) .bg-white{transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease}
+ .tab-panel:not(.hidden) .bg-white:hover{border-color:#d1d9e2!important}
+ @keyframes bt-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+ @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+ @media(max-width:640px){main{padding-top:16px!important}}
+
+</style>
 </head>
 <body class="antialiased selection:bg-amber-200 selection:text-slate-900">
 
