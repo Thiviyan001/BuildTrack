@@ -739,6 +739,18 @@
                         </div>
                         <div><label class="mb-1 block text-xs font-bold">Supplier / Store Name *</label><input id="mat-supplier" required placeholder="Supplier or hardware store" class="w-full rounded-lg border px-3 py-2.5 text-sm"></div>
                         <div class="grid grid-cols-2 gap-3"><div><label class="mb-1 block text-xs font-bold">Supplier Phone</label><input id="mat-phone" class="w-full rounded-lg border px-3 py-2.5 text-sm"></div><div><label class="mb-1 block text-xs font-bold">Supplier Address</label><input id="mat-address" class="w-full rounded-lg border px-3 py-2.5 text-sm"></div></div>
+                        <details class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                            <summary class="cursor-pointer text-xs font-bold text-slate-800">Material Rate Master <span class="ml-1 font-normal text-slate-500">· Save items, units & prices for automatic fill</span></summary>
+                            <div class="mt-3 grid grid-cols-2 gap-2">
+                                <input id="catalog-item-name" placeholder="Material name (e.g. Cement)" class="col-span-2 w-full rounded-lg border px-3 py-2 text-sm">
+                                <input id="catalog-item-unit" placeholder="Unit (Bag, kg, ft)" class="w-full rounded-lg border px-3 py-2 text-sm">
+                                <input id="catalog-item-rate" type="number" min="0" step="any" placeholder="Unit price (LKR)" class="w-full rounded-lg border px-3 py-2 text-sm">
+                                <select id="catalog-item-category" class="col-span-2 w-full rounded-lg border px-3 py-2 text-xs"><option>Cement (Cement)</option><option>Sand & Metal (Sand & Metal)</option><option>Steel / Reinforcement (Steel)</option><option>Bricks / Blocks (Bricks / Blocks)</option><option>Timber & Plywood (Timber / Plywood)</option><option>Tiles & Sanitary (Tiles & Sanitary)</option><option>Paint & Putty (Paint)</option><option>Electrical & Plumbing Items</option><option>Hardware & Other (Hardware)</option></select>
+                                <div class="col-span-2 flex gap-2"><button type="button" id="catalog-save-btn" onclick="saveMaterialCatalogItem()" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white">Save material & rate</button><button type="button" id="catalog-cancel-btn" onclick="resetMaterialCatalogForm()" class="hidden rounded-lg border px-3 py-2 text-xs font-bold">Cancel edit</button></div>
+                            </div>
+                            <div id="material-catalog-list" class="mt-3 space-y-2"></div>
+                        </details>
+                        <datalist id="material-catalog-options"></datalist>
                         <div class="border-t pt-3"><div class="mb-2 flex items-center justify-between"><h3 class="text-xs font-bold uppercase">Purchased Materials</h3><button type="button" onclick="addMaterialRow()" class="rounded-lg border px-3 py-1.5 text-xs font-bold">+ Add item</button></div><div id="mat-items-container" class="space-y-3"></div><div class="mt-3 flex justify-between rounded-lg bg-slate-50 px-3 py-3"><span class="text-xs font-bold">Bill Total (LKR)</span><strong id="mat-draft-total" class="text-lg font-extrabold">Rs. 0.00</strong></div></div>
                         <div><label class="mb-1 block text-xs font-bold">Notes</label><input id="mat-notes" placeholder="Optional purchase notes" class="w-full rounded-lg border px-3 py-2 text-sm"></div>
                         <div class="flex gap-2 pt-2"><button type="submit" id="mat-submit-btn" class="flex-1 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white">Save & Generate Purchase Bill</button><button type="button" id="mat-cancel-edit" onclick="resetMaterialForm()" class="hidden rounded-lg bg-slate-100 px-3 py-2.5 text-xs font-bold">Cancel</button></div>
@@ -1148,7 +1160,8 @@
                 if (!parsed ||!Array.isArray(parsed.projects) ||!parsed.projects.length) return JSON.parse(JSON.stringify(DEFAULT_DATA));
                 return {...JSON.parse(JSON.stringify(DEFAULT_DATA)),...parsed,
                     clientPayments: parsed.clientPayments || [], materials: parsed.materials || [],
-                    subcontractors: parsed.subcontractors || [], extraExpenses: parsed.extraExpenses || [], invoices: parsed.invoices || [] };
+                    materialCatalog: parsed.materialCatalog || [], subcontractors: parsed.subcontractors || [],
+                    extraExpenses: parsed.extraExpenses || [], invoices: parsed.invoices || [] };
             } catch (error) { console.warn('Local data could not be read:', error); return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
         }
         let appState = readLocalState();
@@ -1241,6 +1254,7 @@
                                     projects: cloudData.projects,
                                     clientPayments: cloudData.clientPayments || [],
                                     materials: cloudData.materials || [],
+                                    materialCatalog: cloudData.materialCatalog || [],
                                     subcontractors: cloudData.subcontractors || [],
                                     extraExpenses: cloudData.extraExpenses || [],
                                     invoices: cloudData.invoices || []
@@ -1391,6 +1405,7 @@ function showAuthGate(message = '') {
                                 projects: restored.projects,
                                 clientPayments: restored.clientPayments || [],
                                 materials: restored.materials || [],
+                                materialCatalog: restored.materialCatalog || [],
                                 subcontractors: restored.subcontractors || [],
                                 extraExpenses: restored.extraExpenses || []
                             };
@@ -2110,12 +2125,54 @@ function showAuthGate(message = '') {
         // 7. MATERIAL BILLS CRUD ( Expense)
         // =========================================================================
         let materialDraftRows=[];
-        function addMaterialRow(item={}){materialDraftRows.push({description:item.description||'',category:item.category||'Hardware & Other',quantity:Number(item.quantity)||1,unit:item.unit||'pcs',unitPrice:Number(item.unitPrice)||0});renderMaterialDraftRows();}
+        let editingMaterialCatalogId='';
+        function getMaterialCatalog(){if(!Array.isArray(appState.materialCatalog))appState.materialCatalog=[];return appState.materialCatalog;}
+        function renderMaterialCatalog(){
+            const catalog=getMaterialCatalog();
+            const datalist=document.getElementById('material-catalog-options');
+            if(datalist)datalist.innerHTML=catalog.map(x=>'<option value="'+escapeHTML(x.name)+'" label="'+escapeHTML(x.unit)+' · '+formatLKR(x.rate)+'"></option>').join('');
+            const host=document.getElementById('material-catalog-list');
+            if(host)host.innerHTML=catalog.length?catalog.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>'<div class="flex items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-xs"><div class="min-w-0"><b class="block truncate">'+escapeHTML(x.name)+'</b><span class="text-slate-500">'+escapeHTML(x.unit)+' · '+formatLKR(x.rate)+' / '+escapeHTML(x.unit)+'</span></div><div class="flex shrink-0 gap-2"><button type="button" onclick="editMaterialCatalogItem(\''+x.id+'\')" class="font-semibold text-blue-700">Edit</button><button type="button" onclick="deleteMaterialCatalogItem(\''+x.id+'\')" class="font-semibold text-rose-600">Delete</button></div></div>').join(''):'<p class="text-xs text-slate-500">No saved materials yet. Add your frequently used materials above.</p>';
+        }
+        function saveMaterialCatalogItem(){
+            const name=document.getElementById('catalog-item-name').value.trim();
+            const unit=document.getElementById('catalog-item-unit').value.trim();
+            const rate=Number(document.getElementById('catalog-item-rate').value);
+            const category=document.getElementById('catalog-item-category').value;
+            if(!name||!unit||document.getElementById('catalog-item-rate').value===''||!Number.isFinite(rate)||rate<0){showToast('Enter a material name, unit and valid unit price.','error');return;}
+            const catalog=getMaterialCatalog();
+            const duplicate=catalog.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.id!==editingMaterialCatalogId);
+            if(duplicate){showToast('That material already exists. Edit the saved item instead.','error');return;}
+            const item={id:editingMaterialCatalogId||'mc_'+Date.now(),name,unit,rate,category};
+            if(editingMaterialCatalogId){const index=catalog.findIndex(x=>x.id===editingMaterialCatalogId);if(index>=0)catalog[index]=item;}
+            else catalog.push(item);
+            saveState();resetMaterialCatalogForm();renderMaterialCatalog();showToast('Material rate saved.');
+        }
+        function editMaterialCatalogItem(id){
+            const item=getMaterialCatalog().find(x=>x.id===id);if(!item)return;
+            editingMaterialCatalogId=id;document.getElementById('catalog-item-name').value=item.name;document.getElementById('catalog-item-unit').value=item.unit||'';document.getElementById('catalog-item-rate').value=item.rate??'';document.getElementById('catalog-item-category').value=item.category||'Hardware & Other (Hardware)';
+            document.getElementById('catalog-save-btn').textContent='Update material';document.getElementById('catalog-cancel-btn').classList.remove('hidden');
+        }
+        function resetMaterialCatalogForm(){editingMaterialCatalogId='';['catalog-item-name','catalog-item-unit','catalog-item-rate'].forEach(id=>document.getElementById(id).value='');document.getElementById('catalog-item-category').selectedIndex=0;document.getElementById('catalog-save-btn').textContent='Save material & rate';document.getElementById('catalog-cancel-btn').classList.add('hidden');}
+        function deleteMaterialCatalogItem(id){
+            const item=getMaterialCatalog().find(x=>x.id===id);if(!item)return;
+            customConfirm('Delete saved material?','Remove '+item.name+' from the rate master? Existing bills will remain unchanged.',()=>{appState.materialCatalog=getMaterialCatalog().filter(x=>x.id!==id);saveState();renderMaterialCatalog();showToast('Saved material removed.');});
+        }
+        function handleMaterialItemInput(input){
+            const name=(input.value||'').trim().toLowerCase();if(!name)return;
+            const match=getMaterialCatalog().find(x=>x.name.trim().toLowerCase()===name);if(!match)return;
+            const row=input.closest('[data-material-row]');if(!row)return;
+            row.querySelector('[data-field="unit"]').value=match.unit||'pcs';
+            row.querySelector('[data-field="unitPrice"]').value=match.rate;
+            row.querySelector('[data-field="category"]').value=match.category||'Hardware & Other (Hardware)';
+            updateMaterialDraftTotal();
+        }
+        function addMaterialRow(item={}){materialDraftRows.push({description:item.description||'',category:item.category||'Hardware & Other (Hardware)',quantity:Number(item.quantity)||1,unit:item.unit||'pcs',unitPrice:Number(item.unitPrice)||0});renderMaterialDraftRows();}
         function renderMaterialDraftRows(){
             const host=document.getElementById('mat-items-container');
-            host.innerHTML=materialDraftRows.map((r,i)=>'<div class="rounded-lg border border-slate-200 p-3" data-material-row="'+i+'"><div class="mb-2 flex justify-between"><b class="text-[11px] text-slate-500">ITEM '+(i+1)+'</b><button type="button" onclick="removeMaterialRow('+i+')" class="text-xs text-rose-600">Remove</button></div><input data-field="description" value="'+escapeHTML(r.description)+'" placeholder="Material description" class="mb-2 w-full rounded-lg border px-3 py-2 text-sm" required><select data-field="category" class="mb-2 w-full rounded-lg border px-3 py-2 text-xs"><option>Cement (Cement)</option><option>Sand & Metal (Sand & Metal)</option><option>Steel / Reinforcement (Steel)</option><option>Bricks / Blocks (Bricks / Blocks)</option><option>Timber & Plywood (Timber / Plywood)</option><option>Tiles & Sanitary (Tiles & Sanitary)</option><option>Paint & Putty (Paint)</option><option>Electrical & Plumbing Items</option><option>Hardware & Other (Hardware)</option></select><div class="grid grid-cols-3 gap-2"><input data-field="quantity" type="number" min="0.001" step="any" value="'+r.quantity+'" oninput="updateMaterialDraftTotal()" placeholder="Qty" class="w-full rounded-lg border px-2 py-2 text-sm" required><input data-field="unit" value="'+escapeHTML(r.unit)+'" placeholder="Unit" class="w-full rounded-lg border px-2 py-2 text-sm" required><input data-field="unitPrice" type="number" min="0" step="any" value="'+(r.unitPrice||'')+'" oninput="updateMaterialDraftTotal()" placeholder="Unit price" class="w-full rounded-lg border px-2 py-2 text-sm" required></div><p class="mt-2 text-right text-xs font-bold">Line total: <span data-line-total>Rs. 0.00</span></p></div>').join('');
+            host.innerHTML=materialDraftRows.map((r,i)=>'<div class="rounded-lg border border-slate-200 p-3" data-material-row="'+i+'"><div class="mb-2 flex justify-between"><b class="text-[11px] text-slate-500">ITEM '+(i+1)+'</b><button type="button" onclick="removeMaterialRow('+i+')" class="text-xs text-rose-600">Remove</button></div><input data-field="description" list="material-catalog-options" value="'+escapeHTML(r.description)+'" oninput="handleMaterialItemInput(this)" placeholder="Type or select a saved material" class="mb-2 w-full rounded-lg border px-3 py-2 text-sm" required><select data-field="category" class="mb-2 w-full rounded-lg border px-3 py-2 text-xs"><option>Cement (Cement)</option><option>Sand & Metal (Sand & Metal)</option><option>Steel / Reinforcement (Steel)</option><option>Bricks / Blocks (Bricks / Blocks)</option><option>Timber & Plywood (Timber / Plywood)</option><option>Tiles & Sanitary (Tiles & Sanitary)</option><option>Paint & Putty (Paint)</option><option>Electrical & Plumbing Items</option><option>Hardware & Other (Hardware)</option></select><div class="grid grid-cols-3 gap-2"><input data-field="quantity" type="number" min="0.001" step="any" value="'+r.quantity+'" oninput="updateMaterialDraftTotal()" placeholder="Qty" class="w-full rounded-lg border px-2 py-2 text-sm" required><input data-field="unit" value="'+escapeHTML(r.unit)+'" placeholder="Unit" class="w-full rounded-lg border px-2 py-2 text-sm" required><input data-field="unitPrice" type="number" min="0" step="any" value="'+(r.unitPrice||'')+'" oninput="updateMaterialDraftTotal()" placeholder="Unit price" class="w-full rounded-lg border px-2 py-2 text-sm" required></div><p class="mt-2 text-right text-xs font-bold">Line total: <span data-line-total>Rs. 0.00</span></p></div>').join('');
             host.querySelectorAll('[data-material-row]').forEach((el,i)=>{const sel=el.querySelector('[data-field="category"]');if(sel)sel.value=materialDraftRows[i].category||'Hardware & Other (Hardware)';});
-            updateMaterialDraftTotal();
+            renderMaterialCatalog();updateMaterialDraftTotal();
         }
         function collectMaterialDraftRows(){return Array.from(document.querySelectorAll('#mat-items-container [data-material-row]')).map(el=>({description:el.querySelector('[data-field="description"]').value.trim(),category:el.querySelector('[data-field="category"]').value,quantity:Number(el.querySelector('[data-field="quantity"]').value)||0,unit:el.querySelector('[data-field="unit"]').value.trim(),unitPrice:Number(el.querySelector('[data-field="unitPrice"]').value)||0}));}
         function updateMaterialDraftTotal(){const rows=collectMaterialDraftRows();let total=0;document.querySelectorAll('#mat-items-container [data-material-row]').forEach((el,i)=>{const r=rows[i];const n=r?r.quantity*r.unitPrice:0;total+=n;const x=el.querySelector('[data-line-total]');if(x)x.textContent=formatLKR(n);});const out=document.getElementById('mat-draft-total');if(out)out.textContent=formatLKR(total);}
