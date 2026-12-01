@@ -740,7 +740,7 @@
                         <div><label class="mb-1 block text-xs font-bold">Supplier / Store Name *</label><input id="mat-supplier" required placeholder="Supplier or hardware store" class="w-full rounded-lg border px-3 py-2.5 text-sm"></div>
                         <div class="grid grid-cols-2 gap-3"><div><label class="mb-1 block text-xs font-bold">Supplier Phone</label><input id="mat-phone" class="w-full rounded-lg border px-3 py-2.5 text-sm"></div><div><label class="mb-1 block text-xs font-bold">Supplier Address</label><input id="mat-address" class="w-full rounded-lg border px-3 py-2.5 text-sm"></div></div>
                         <details class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                            <summary class="cursor-pointer text-xs font-bold text-slate-800">Material Rate Master <span class="ml-1 font-normal text-slate-500">· Save items, units & prices for automatic fill</span></summary>
+                            <summary class="cursor-pointer text-xs font-bold text-slate-800">Material Rate Master <span class="ml-1 font-normal text-slate-500">· Save items, units & prices for automatic fill</span><p class="mt-1 text-[11px] font-normal text-amber-700">Starter rates are examples from your reference file. Confirm supplier prices and update them before use.</p></summary>
                             <div class="mt-3 grid grid-cols-2 gap-2">
                                 <input id="catalog-item-name" placeholder="Material name (e.g. Cement)" class="col-span-2 w-full rounded-lg border px-3 py-2 text-sm">
                                 <input id="catalog-item-unit" placeholder="Unit (Bag, kg, ft)" class="w-full rounded-lg border px-3 py-2 text-sm">
@@ -1094,11 +1094,27 @@
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+        // Starter rates from the supplied reference HTML. Confirm current supplier prices before purchasing.
+        const DEFAULT_CATALOG = [
+            { id:'cat_1', name:'Tokyo Super Cement (50kg)', unit:'Bag', rate:2300, category:'Cement (Cement)' },
+            { id:'cat_2', name:'Sanstha Cement (50kg)', unit:'Bag', rate:2350, category:'Cement (Cement)' },
+            { id:'cat_3', name:'16mm Tor Steel Bar', unit:'Length', rate:3450, category:'Steel / Reinforcement (Steel)' },
+            { id:'cat_4', name:'12mm Tor Steel Bar', unit:'Length', rate:1950, category:'Steel / Reinforcement (Steel)' },
+            { id:'cat_5', name:'10mm Tor Steel Bar', unit:'Length', rate:1300, category:'Steel / Reinforcement (Steel)' },
+            { id:'cat_6', name:'Binding Wire', unit:'kg', rate:500, category:'Steel / Reinforcement (Steel)' },
+            { id:'cat_7', name:'Wire Nails (2 & 3 inch)', unit:'kg', rate:400, category:'Hardware & Other (Hardware)' },
+            { id:'cat_8', name:'River Sand', unit:'Cube', rate:28000, category:'Sand & Metal (Sand & Metal)' },
+            { id:'cat_9', name:'3/4 Metal', unit:'Cube', rate:25500, category:'Sand & Metal (Sand & Metal)' },
+            { id:'cat_10', name:'Wire-cut Clay Bricks', unit:'Nos', rate:35, category:'Bricks / Blocks (Bricks / Blocks)' },
+            { id:'cat_11', name:'Cement Blocks (4 inch)', unit:'Nos', rate:110, category:'Bricks / Blocks (Bricks / Blocks)' },
+            { id:'cat_12', name:'12mm Shuttering Plywood Sheet', unit:'Sheet', rate:6800, category:'Timber & Plywood (Timber / Plywood)' }
+        ];
         // =========================================================================
         // 1. STATE MANAGEMENT & SAMPLE DATA (LKR - Sri Lankan Construction Context)
         // =========================================================================
         const DEFAULT_DATA = {
             activeProjectId: 'proj_1',
+            materialCatalog: JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
             projects: [
                 {
                     id: 'proj_1',
@@ -1160,7 +1176,7 @@
                 if (!parsed ||!Array.isArray(parsed.projects) ||!parsed.projects.length) return JSON.parse(JSON.stringify(DEFAULT_DATA));
                 return {...JSON.parse(JSON.stringify(DEFAULT_DATA)),...parsed,
                     clientPayments: parsed.clientPayments || [], materials: parsed.materials || [],
-                    materialCatalog: parsed.materialCatalog || [], subcontractors: parsed.subcontractors || [],
+                    materialCatalog: parsed.materialCatalog || JSON.parse(JSON.stringify(DEFAULT_CATALOG)), subcontractors: parsed.subcontractors || [],
                     extraExpenses: parsed.extraExpenses || [], invoices: parsed.invoices || [] };
             } catch (error) { console.warn('Local data could not be read:', error); return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
         }
@@ -1254,7 +1270,7 @@
                                     projects: cloudData.projects,
                                     clientPayments: cloudData.clientPayments || [],
                                     materials: cloudData.materials || [],
-                                    materialCatalog: cloudData.materialCatalog || [],
+                                    materialCatalog: cloudData.materialCatalog || JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
                                     subcontractors: cloudData.subcontractors || [],
                                     extraExpenses: cloudData.extraExpenses || [],
                                     invoices: cloudData.invoices || []
@@ -1405,7 +1421,7 @@ function showAuthGate(message = '') {
                                 projects: restored.projects,
                                 clientPayments: restored.clientPayments || [],
                                 materials: restored.materials || [],
-                                materialCatalog: restored.materialCatalog || [],
+                                materialCatalog: restored.materialCatalog || JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
                                 subcontractors: restored.subcontractors || [],
                                 extraExpenses: restored.extraExpenses || []
                             };
