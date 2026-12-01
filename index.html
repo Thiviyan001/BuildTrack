@@ -717,49 +717,15 @@
                     <form id="material-form" class="space-y-3.5">
                         <input type="hidden" id="mat-id">
                         <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Date *</label>
-                                <input type="date" id="mat-date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Bill Number / Bill No *</label>
-                                <input type="text" id="mat-bill" required placeholder="INV-4521" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-amber-500">
-                            </div>
+                            <div><label class="mb-1 block text-xs font-bold">Purchase Date *</label><input type="date" id="mat-date" required class="w-full rounded-lg border px-3 py-2.5 text-sm"></div>
+                            <div><label class="mb-1 block text-xs font-bold">Supplier Bill No. *</label><input id="mat-bill" required placeholder="INV-4521" class="w-full rounded-lg border px-3 py-2.5 text-sm"></div>
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1"> Category *</label>
-                            <select id="mat-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
-                                <option value="Cement (Cement)">Cement (Cement)</option>
-                                <option value="Sand & Metal (Sand & Metal)">Sand & Metal (Sand & Metal)</option>
-                                <option value="Steel / Reinforcement (Steel)">Steel / Reinforcement (Steel)</option>
-                                <option value="Bricks / Blocks (Bricks / Blocks)">Bricks / Blocks (Bricks / Blocks)</option>
-                                <option value="Timber & Plywood (Timber / Plywood)">Timber & Plywood (Timber / Plywood)</option>
-                                <option value="Tiles & Sanitary (Tiles & Sanitary)">Tiles & Sanitary (Tiles & Sanitary)</option>
-                                <option value="Paint & Putty (Paint)">Paint & Putty (Paint)</option>
-                                <option value="Electrical & Plumbing Items">Electrical & Plumbing Items</option>
-                                <option value="Hardware & Other (Hardware)">Hardware & Other (Hardware)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Supplier Name (Supplier) *</label>
-                            <input type="text" id="mat-supplier" required placeholder="-: Jaffna Hardware / Lanka Tiles" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Bill Amount (LKR) *</label>
-                            <input type="number" id="mat-amount" required min="1" step="any" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-amber-700 tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Notes</label>
-                            <input type="text" id="mat-notes" placeholder="-: 50 Bags Tokyo Super Cement" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                        </div>
-                        <div class="flex gap-2 pt-2">
-                            <button type="submit" id="mat-submit-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm transition shadow-sm">
-                                Save Bill
-                            </button>
-                            <button type="button" id="mat-cancel-edit" onclick="resetMaterialForm()" class="hidden py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
-                                Cancel
-                            </button>
-                        </div>
+                        <div><label class="mb-1 block text-xs font-bold">Supplier / Store Name *</label><input id="mat-supplier" required placeholder="Supplier or hardware store" class="w-full rounded-lg border px-3 py-2.5 text-sm"></div>
+                        <div class="grid grid-cols-2 gap-3"><div><label class="mb-1 block text-xs font-bold">Supplier Phone</label><input id="mat-phone" class="w-full rounded-lg border px-3 py-2.5 text-sm"></div><div><label class="mb-1 block text-xs font-bold">Supplier Address</label><input id="mat-address" class="w-full rounded-lg border px-3 py-2.5 text-sm"></div></div>
+                        <div class="border-t pt-3"><div class="mb-2 flex items-center justify-between"><h3 class="text-xs font-bold uppercase">Purchased Materials</h3><button type="button" onclick="addMaterialRow()" class="rounded-lg border px-3 py-1.5 text-xs font-bold">+ Add item</button></div><div id="mat-items-container" class="space-y-3"></div><div class="mt-3 flex justify-between rounded-lg bg-slate-50 px-3 py-3"><span class="text-xs font-bold">Bill Total (LKR)</span><strong id="mat-draft-total" class="text-lg font-extrabold">Rs. 0.00</strong></div></div>
+                        <div><label class="mb-1 block text-xs font-bold">Notes</label><input id="mat-notes" placeholder="Optional purchase notes" class="w-full rounded-lg border px-3 py-2 text-sm"></div>
+                        <div class="flex gap-2 pt-2"><button type="submit" id="mat-submit-btn" class="flex-1 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white">Save & Generate Purchase Bill</button><button type="button" id="mat-cancel-edit" onclick="resetMaterialForm()" class="hidden rounded-lg bg-slate-100 px-3 py-2.5 text-xs font-bold">Cancel</button></div>
+                        <p class="text-[11px] text-slate-500">Saving records the expense and opens a print-ready bill. Choose “Save as PDF” in the print dialog.</p>
                     </form>
                 </div>
 
@@ -2117,58 +2083,33 @@ function showAuthGate(message = '') {
         // =========================================================================
         // 7. MATERIAL BILLS CRUD ( Expense)
         // =========================================================================
-        document.getElementById('material-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const id = document.getElementById('mat-id').value;
-            const entry = {
-                id: id || 'mat_' + Date.now(),
-                projectId: appState.activeProjectId,
-                date: document.getElementById('mat-date').value,
-                billNo: document.getElementById('mat-bill').value.trim().toUpperCase(),
-                category: document.getElementById('mat-category').value,
-                supplier: document.getElementById('mat-supplier').value.trim(),
-                amount: parseFloat(document.getElementById('mat-amount').value) || 0,
-                notes: document.getElementById('mat-notes').value.trim()
-            };
-
-            if (id) {
-                const idx = appState.materials.findIndex(x => x.id === id);
-                if (idx!== -1) appState.materials[idx] = entry;
-                showToast(' Bill Updated');
-            } else {
-                appState.materials.push(entry);
-                showToast('New  Bill Added!');
-            }
-
-            saveState();
-            resetMaterialForm();
-            renderAll();
+        let materialDraftRows=[];
+        function addMaterialRow(item={}){materialDraftRows.push({description:item.description||'',category:item.category||'Hardware & Other',quantity:Number(item.quantity)||1,unit:item.unit||'pcs',unitPrice:Number(item.unitPrice)||0});renderMaterialDraftRows();}
+        function renderMaterialDraftRows(){
+            const host=document.getElementById('mat-items-container');
+            host.innerHTML=materialDraftRows.map((r,i)=>'<div class="rounded-lg border border-slate-200 p-3" data-material-row="'+i+'"><div class="mb-2 flex justify-between"><b class="text-[11px] text-slate-500">ITEM '+(i+1)+'</b><button type="button" onclick="removeMaterialRow('+i+')" class="text-xs text-rose-600">Remove</button></div><input data-field="description" value="'+escapeHTML(r.description)+'" placeholder="Material description" class="mb-2 w-full rounded-lg border px-3 py-2 text-sm" required><div class="grid grid-cols-3 gap-2"><input data-field="quantity" type="number" min="0.001" step="any" value="'+r.quantity+'" oninput="updateMaterialDraftTotal()" placeholder="Qty" class="w-full rounded-lg border px-2 py-2 text-sm" required><input data-field="unit" value="'+escapeHTML(r.unit)+'" placeholder="Unit" class="w-full rounded-lg border px-2 py-2 text-sm" required><input data-field="unitPrice" type="number" min="0" step="any" value="'+(r.unitPrice||'')+'" oninput="updateMaterialDraftTotal()" placeholder="Unit price" class="w-full rounded-lg border px-2 py-2 text-sm" required></div><p class="mt-2 text-right text-xs font-bold">Line total: <span data-line-total>Rs. 0.00</span></p></div>').join('');
+            updateMaterialDraftTotal();
+        }
+        function collectMaterialDraftRows(){return Array.from(document.querySelectorAll('#mat-items-container [data-material-row]')).map(el=>({description:el.querySelector('[data-field="description"]').value.trim(),category:'Hardware & Other',quantity:Number(el.querySelector('[data-field="quantity"]').value)||0,unit:el.querySelector('[data-field="unit"]').value.trim(),unitPrice:Number(el.querySelector('[data-field="unitPrice"]').value)||0}));}
+        function updateMaterialDraftTotal(){const rows=collectMaterialDraftRows();let total=0;document.querySelectorAll('#mat-items-container [data-material-row]').forEach((el,i)=>{const r=rows[i];const n=r?r.quantity*r.unitPrice:0;total+=n;const x=el.querySelector('[data-line-total]');if(x)x.textContent=formatLKR(n);});const out=document.getElementById('mat-draft-total');if(out)out.textContent=formatLKR(total);}
+        function removeMaterialRow(i){materialDraftRows=collectMaterialDraftRows();materialDraftRows.splice(i,1);renderMaterialDraftRows();}
+        document.getElementById('material-form').addEventListener('submit',function(e){
+            e.preventDefault();const id=document.getElementById('mat-id').value;const rows=collectMaterialDraftRows();
+            if(!rows.length||rows.some(x=>!x.description||!x.unit||x.quantity<=0)){showToast('Add at least one valid material item.','error');return;}
+            const amount=rows.reduce((sum,x)=>sum+x.quantity*x.unitPrice,0);
+            const entry={id:id||'mat_'+Date.now(),projectId:appState.activeProjectId,date:document.getElementById('mat-date').value,billNo:document.getElementById('mat-bill').value.trim().toUpperCase(),category:'Itemised materials',supplier:document.getElementById('mat-supplier').value.trim(),supplierPhone:document.getElementById('mat-phone').value.trim(),supplierAddress:document.getElementById('mat-address').value.trim(),items:rows,amount,notes:document.getElementById('mat-notes').value.trim()};
+            if(id){const ix=appState.materials.findIndex(x=>x.id===id);if(ix>=0)appState.materials[ix]=entry;showToast('Purchase bill updated.');}else{appState.materials.push(entry);showToast('Purchase bill saved.');}
+            saveState();resetMaterialForm();renderAll();printMaterialBill(entry.id);
         });
-
-        function editMaterial(id) {
-            const item = appState.materials.find(x => x.id === id);
-            if (!item) return;
-            document.getElementById('mat-id').value = item.id;
-            document.getElementById('mat-date').value = item.date;
-            document.getElementById('mat-bill').value = item.billNo;
-            document.getElementById('mat-category').value = item.category;
-            document.getElementById('mat-supplier').value = item.supplier;
-            document.getElementById('mat-amount').value = item.amount;
-            document.getElementById('mat-notes').value = item.notes;
-
-            document.getElementById('mat-form-title').textContent = ' Bill Edit';
-            document.getElementById('mat-submit-btn').textContent = 'Update (Update)';
-            document.getElementById('mat-cancel-edit').classList.remove('hidden');
+        function editMaterial(id){const x=appState.materials.find(v=>v.id===id);if(!x)return;document.getElementById('mat-id').value=x.id;document.getElementById('mat-date').value=x.date||getTodayISO();document.getElementById('mat-bill').value=x.billNo||'';document.getElementById('mat-supplier').value=x.supplier||'';document.getElementById('mat-phone').value=x.supplierPhone||'';document.getElementById('mat-address').value=x.supplierAddress||'';document.getElementById('mat-notes').value=x.notes||'';materialDraftRows=Array.isArray(x.items)&&x.items.length?x.items.map(v=>({...v})):[{description:x.notes||x.category||'Material purchase',quantity:1,unit:'lot',unitPrice:Number(x.amount)||0}];renderMaterialDraftRows();document.getElementById('mat-form-title').textContent='Edit Supplier Purchase Bill';document.getElementById('mat-submit-btn').textContent='Update & Generate Bill';document.getElementById('mat-cancel-edit').classList.remove('hidden');document.getElementById('material-form').scrollIntoView({behavior:'smooth'});}
+        function resetMaterialForm(){document.getElementById('material-form').reset();document.getElementById('mat-id').value='';document.getElementById('mat-date').value=getTodayISO();document.getElementById('mat-form-title').textContent='Supplier Purchase Bill';document.getElementById('mat-submit-btn').textContent='Save & Generate Purchase Bill';document.getElementById('mat-cancel-edit').classList.add('hidden');materialDraftRows=[];addMaterialRow();}
+        function printMaterialBill(id){
+            const x=appState.materials.find(v=>v.id===id);if(!x)return;const rows=Array.isArray(x.items)&&x.items.length?x.items:[{description:x.notes||x.category||'Material purchase',quantity:1,unit:'lot',unitPrice:Number(x.amount)||0}];
+            const trs=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHTML(r.description)+'</td><td class="n">'+Number(r.quantity||0).toLocaleString('en-LK')+'</td><td>'+escapeHTML(r.unit||'')+'</td><td class="n">'+formatLKR(r.unitPrice||0)+'</td><td class="n">'+formatLKR((Number(r.quantity)||0)*(Number(r.unitPrice)||0))+'</td></tr>').join('');
+            const w=window.open('','_blank','width=900,height=700');if(!w){showToast('Allow pop-ups to print the purchase bill.','error');return;}
+            w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>VMCT Purchase Bill</title><style>body{font-family:Arial,sans-serif;color:#172536;margin:36px}header{display:flex;gap:18px;align-items:center;border-bottom:3px solid #173b63;padding-bottom:15px}header img{width:100px}h1{font-size:22px;margin:0}.muted{color:#64748b;font-size:12px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:24px 0;font-size:13px}.meta div{background:#f1f5f9;padding:9px}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:18px}th,td{border:1px solid #dbe2e8;padding:9px;text-align:left}th{background:#edf2f7}.n{text-align:right}.total{text-align:right;font-size:20px;font-weight:bold;margin-top:20px}.sign{display:flex;justify-content:space-between;margin-top:65px;font-size:12px}@media print{body{margin:15mm}}</style></head><body><header><img src="https://engineering.vmct.lk/wp-content/uploads/2024/11/logo.jpg"><div><h1>VMCT ENGINEERING</h1><p class="muted">SUPPLIER PURCHASE BILL · MATERIAL EXPENSE RECORD</p><p class="muted">engineering.vmct.lk</p></div></header><div class="meta"><div><b>Supplier:</b> '+escapeHTML(x.supplier)+'</div><div><b>Supplier Bill No:</b> '+escapeHTML(x.billNo)+'</div><div><b>Phone:</b> '+escapeHTML(x.supplierPhone||'—')+'</div><div><b>Purchase Date:</b> '+escapeHTML(x.date)+'</div><div style="grid-column:1/-1"><b>Address:</b> '+escapeHTML(x.supplierAddress||'—')+'</div></div><table><thead><tr><th>#</th><th>Material</th><th>Quantity</th><th>Unit</th><th>Unit Price (LKR)</th><th>Line Total (LKR)</th></tr></thead><tbody>'+trs+'</tbody></table><div class="total">Total: '+formatLKR(x.amount)+'</div><p class="muted">Notes: '+escapeHTML(x.notes||'—')+'</p><div class="sign"><span>Prepared by VMCT Engineering</span><span>Authorized Signature: __________________</span></div><script>window.onload=function(){window.print();};<\/script></body></html>');w.document.close();
         }
-
-        function resetMaterialForm() {
-            document.getElementById('material-form').reset();
-            document.getElementById('mat-id').value = '';
-            document.getElementById('mat-date').value = getTodayISO();
-            document.getElementById('mat-form-title').textContent = ' Bill ';
-            document.getElementById('mat-submit-btn').textContent = 'Save Bill';
-            document.getElementById('mat-cancel-edit').classList.add('hidden');
-        }
+        window.addMaterialRow=addMaterialRow;window.removeMaterialRow=removeMaterialRow;window.updateMaterialDraftTotal=updateMaterialDraftTotal;window.editMaterial=editMaterial;window.resetMaterialForm=resetMaterialForm;window.printMaterialBill=printMaterialBill;
 
         function deleteMaterial(id) {
             customConfirm('Bill Delete this item??', '  Bill   Delete?', () => {
@@ -2212,6 +2153,7 @@ function showAuthGate(message = '') {
                     <td class="py-3 px-4 text-xs font-medium text-slate-700">${escapeHTML(item.supplier)}</td>
                     <td class="py-3 px-4 text-xs font-extrabold text-amber-700 text-right tabular-nums whitespace-nowrap">${formatLKR(item.amount)}</td>
                     <td class="py-3 px-4 text-center whitespace-nowrap no-print">
+                        <button onclick="printMaterialBill('${item.id}')" class="p-1.5 text-slate-600 rounded-lg hover:bg-slate-100" title="View / Print Bill"><i data-lucide="printer" class="w-3.5 h-3.5"></i></button>
                         <button onclick="editMaterial('${item.id}')" class="p-1.5 text-slate-500 hover:text-amber-600 rounded-lg hover:bg-amber-50 transition" title="Edit">
                             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                         </button>
@@ -2547,6 +2489,7 @@ function showAuthGate(message = '') {
             const today = getTodayISO();
             document.getElementById('cp-date').value = today;
             document.getElementById('mat-date').value = today;
+            materialDraftRows=[]; addMaterialRow();
             document.getElementById('sub-date').value = today;
             document.getElementById('ext-date').value = today;
             document.getElementById('inv-date').value = today;
