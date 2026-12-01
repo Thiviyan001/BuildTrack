@@ -256,8 +256,8 @@
                     </button>
 
                     <button onclick="openBackupModal()" title="Cloud Sync & Google Drive Backup" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition shadow-sm">
-                        <i data-lucide="cloud" class="w-4 h-4"></i>
-                        <span id="cloud-status-label">Cloud & Drive</span>
+                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-label="Firebase" role="img"><path fill="#FFA000" d="M4.1 17.7 6.8 3.1c.1-.7 1-1 1.4-.4l2.2 3.5z"/><path fill="#F57C00" d="m4.1 17.7 6.3-11.5 2.4 3.8-6.1 8.8c-.7 1-2.3.2-2.6-1.1"/><path fill="#FFCA28" d="m6.7 18.8 9.1-14.9c.4-.7 1.4-.6 1.6.2l2.5 13.6c.2 1.1-.7 2.1-1.8 2.1H8.2c-1.4 0-2.2-1-1.5-2.1"/><path fill="#F57C00" d="m6.7 18.8 5.9-8.8 7.3 8.3c.2 1-.6 1.5-1.8 1.5H8.2c-1.4 0-2.2-.4-1.5-1"/></svg>
+                        <span id="cloud-status-label">Firebase Connected</span>
                     </button>
 
                     <button onclick="exportProjectCSV()" title="Export to Excel / CSV" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition shadow-sm">
@@ -1163,19 +1163,19 @@
             }
 
             if (status === 'synced') {
-                if (labelEl) labelEl.textContent = 'Cloud Synced ✓';
+                if (labelEl) labelEl.textContent = 'Firebase Connected';
                 if (badgeEl) {
                     badgeEl.textContent = 'Connected (Live Sync)';
                     badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
                 }
             } else if (status === 'saving') {
-                if (labelEl) labelEl.textContent = 'Saving...';
+                if (labelEl) labelEl.textContent = 'Firebase Saving...';
                 if (badgeEl) {
                     badgeEl.textContent = 'Saving...';
                     badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
                 }
             } else {
-                if (labelEl) labelEl.textContent = 'Offline Mode';
+                if (labelEl) labelEl.textContent = 'Firebase Offline';
                 if (badgeEl) {
                     badgeEl.textContent = 'Offline Mode (Local Storage)';
                     badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700';
