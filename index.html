@@ -11,12 +11,12 @@
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         body {
-            font-family: 'IBM Plex Sans', sans-serif;
+            font-family: 'Public Sans', sans-serif;
             background-color: #f1f5f9;
             color: #0f172a;
         }.tabular-nums {
@@ -47,7 +47,7 @@
                 border-color: #e2e8f0!important;
             }
         }:root{--bt-ink:#172536;--bt-navy:#203247;--bt-muted:#687789;--bt-line:#e1e6ec;--bt-canvas:#f3f5f7;--bt-gold:#173b63}
-        body{background:var(--bt-canvas)!important;color:#263445;font-family:'IBM Plex Sans',sans-serif}
+        body{background:var(--bt-canvas)!important;color:#263445;font-family:'Public Sans',sans-serif}
         header.bg-slate-900{background:#172536!important;border-bottom:1px solid #344457!important;box-shadow:0 2px 12px rgba(17,31,48,.12)!important}
         header.bg-amber-400{background:var(--bt-gold)!important}header.text-amber-400,header.text-amber-300{color:#f0c889!important}
         main{max-width:1480px!important}main.bg-white{border-color:var(--bt-line)!important}.rounded-2xl{border-radius:11px!important}.rounded-xl{border-radius:8px!important}.rounded-lg{border-radius:6px!important}
@@ -80,7 +80,31 @@
         [class~="border-amber-200"],[class~="border-amber-300"]{border-color:#c8d9e9!important}
         [class~="focus:ring-amber-500"]:focus{--tw-ring-color:rgba(36,89,135,.25)!important}
         [class~="focus:border-amber-500"]:focus{border-color:#285b8f!important}
-        </style>
+        
+        /* Refined VMCT Engineering dashboard layout and typography */
+        body{font-family:'Public Sans',sans-serif!important;letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+        h1,h2,h3,h4{letter-spacing:-.025em}
+        main.max-w-7xl{max-width:1440px!important;padding-top:30px!important;padding-bottom:36px!important}
+        header.bg-slate-900>div{max-width:1440px!important}
+        header.bg-slate-900 .py-3\.5{padding-top:16px!important;padding-bottom:16px!important}
+        .tab-btn{border-radius:7px!important;min-height:42px;white-space:nowrap;font-weight:600!important;letter-spacing:-.01em}
+        nav[aria-label="Tabs"]{padding:6px!important;border-radius:10px!important;gap:4px!important;box-shadow:0 1px 3px rgba(15,35,55,.04)!important}
+        nav[aria-label="Tabs"] .tab-btn.bg-slate-900{background:#173b63!important;box-shadow:0 1px 2px rgba(15,35,55,.12)!important}
+        nav[aria-label="Tabs"] .tab-btn:not(.bg-slate-900):hover{background:#edf3f8!important;color:#173b63!important}
+        .tab-panel{min-width:0}
+        .tab-panel>div,.tab-panel>section{min-width:0}
+        .bg-white.rounded-2xl.border,.bg-white.rounded-2xl.shadow-sm{border-color:#e0e6ed!important;box-shadow:0 1px 3px rgba(15,35,55,.035)!important}
+        .bg-white.rounded-2xl.border:hover,.bg-white.rounded-2xl.shadow-sm:hover{box-shadow:0 5px 16px rgba(15,35,55,.055)!important}
+        #banner-project-name{font-weight:700!important;letter-spacing:-.035em}
+        #smart-insights{border-radius:10px!important;box-shadow:0 1px 3px rgba(15,35,55,.035)!important}
+        input,select,textarea{font-family:'Public Sans',sans-serif!important;font-size:13px!important}
+        button{font-family:'Public Sans',sans-serif!important;letter-spacing:-.01em}
+        table{border-collapse:separate;border-spacing:0}
+        thead th{font-size:10px!important;letter-spacing:.055em;text-transform:uppercase}
+        tbody td{line-height:1.45}
+        @media(min-width:1280px){main.max-w-7xl{padding-left:32px!important;padding-right:32px!important}}
+        @media(max-width:640px){main.max-w-7xl{padding-top:18px!important}.tab-btn{min-height:40px}}
+</style>
 </head>
 <body class="antialiased selection:bg-amber-200 selection:text-slate-900">
 
@@ -358,7 +382,7 @@
         </div>
 
         <!-- 5 Key Financial KPI Cards (Income - Expense Summary) -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
             <!-- 1. Contract Value -->
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden">
                 <div class="flex items-center justify-between mb-2">
@@ -473,7 +497,7 @@
         <nav class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm flex overflow-x-auto gap-1 no-print" aria-label="Tabs">
             <button onclick="switchTab('overview')" id="tab-btn-overview" class="tab-btn flex-1 min-w-[135px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-900 text-white shadow-sm">
                 <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-                <span> (Overview)</span>
+                <span>Overview</span>
             </button>
             <button onclick="switchTab('client')" id="tab-btn-client" class="tab-btn flex-1 min-w-[155px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
                 <i data-lucide="hand-coins" class="w-4 h-4 text-emerald-600"></i>
