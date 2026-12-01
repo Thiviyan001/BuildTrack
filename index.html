@@ -104,6 +104,23 @@
         tbody td{line-height:1.45}
         @media(min-width:1280px){main.max-w-7xl{padding-left:32px!important;padding-right:32px!important}}
         @media(max-width:640px){main.max-w-7xl{padding-top:18px!important}.tab-btn{min-height:40px}}
+
+        /* Reference layout refinement: keep the model's compact construction dashboard */
+        body{background:#f1f5f9!important;color:#172536}
+        main.max-w-7xl{max-width:1280px!important;padding-top:24px!important;padding-bottom:32px!important}
+        main.max-w-7xl>section.grid{align-items:stretch}
+        main.max-w-7xl>section.grid>div{min-height:142px}
+        #tab-overview .grid{align-items:start}
+        #tab-overview .bg-white.rounded-2xl{border-radius:14px!important}
+        nav[aria-label="Tabs"]{position:relative}
+        nav[aria-label="Tabs"] .tab-btn{white-space:nowrap}
+        #backup-modal>div{max-height:86vh;overflow-y:auto;overscroll-behavior:contain}
+        @media(max-width:767px){
+          main.max-w-7xl{padding-left:14px!important;padding-right:14px!important;padding-top:16px!important}
+          main.max-w-7xl>section.grid>div{min-height:unset}
+          #backup-modal{align-items:flex-start!important;padding:12px!important}
+          #backup-modal>div{max-height:calc(100vh - 24px);padding:18px!important}
+        }
 </style>
 </head>
 <body class="antialiased selection:bg-amber-200 selection:text-slate-900">
