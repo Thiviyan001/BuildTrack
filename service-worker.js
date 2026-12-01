@@ -1,4 +1,4 @@
-const CACHE_NAME = 'buildtrack-lk-v11';
+const CACHE_NAME = 'buildtrack-lk-v12';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
