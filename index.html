@@ -484,6 +484,9 @@
                 <i data-lucide="zap" class="w-4 h-4 text-teal-600"></i>
                 <span>4. Site Overheads</span>
             </button>
+            <button onclick="switchTab('billing')" id="tab-btn-billing" class="tab-btn flex-1 min-w-[145px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+                <i data-lucide="receipt" class="w-4 h-4"></i><span>5. Item Billing</span>
+            </button>
         </nav>
 
         <!-- ==================== TAB 1: OVERVIEW () ==================== -->
@@ -990,6 +993,35 @@
             </div>
         </div>
 
+
+        <div id="tab-billing" class="tab-panel hidden space-y-6">
+            <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex items-center gap-3"><div class="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100"><i data-lucide="receipt" class="h-5 w-5"></i></div><div><h2 class="text-base font-bold text-slate-900">Item Billing</h2><p class="text-xs text-slate-500">Create professional VMCT Engineering bills and print or save as PDF.</p></div></div>
+            </section>
+            <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+                <section class="xl:col-span-7 rounded-xl border border-slate-200 bg-white p-5 shadow-sm no-print">
+                    <div class="mb-5 border-b border-slate-100 pb-3"><h3 class="text-sm font-bold text-slate-900">Create New Bill</h3><p class="mt-1 text-xs text-slate-500">Enter the customer details and add the items being billed.</p></div>
+                    <form id="invoice-form" class="space-y-5">
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div><label class="mb-1 block text-xs font-semibold text-slate-700">Customer Name *</label><input id="inv-customer" required maxlength="120" placeholder="Customer / billed to" class="w-full border px-3 py-2.5 text-sm"></div>
+                            <div><label class="mb-1 block text-xs font-semibold text-slate-700">Phone Number</label><input id="inv-phone" maxlength="40" placeholder="Customer contact" class="w-full border px-3 py-2.5 text-sm"></div>
+                            <div><label class="mb-1 block text-xs font-semibold text-slate-700">Bill Date *</label><input id="inv-date" type="date" required class="w-full border px-3 py-2.5 text-sm"></div>
+                            <div><label class="mb-1 block text-xs font-semibold text-slate-700">Reference / Project</label><input id="inv-ref" maxlength="100" placeholder="Optional reference" class="w-full border px-3 py-2.5 text-sm"></div>
+                        </div>
+                        <div><div class="mb-2 flex items-center justify-between"><h4 class="text-xs font-bold uppercase tracking-wide text-slate-600">Items</h4><button type="button" onclick="addInvoiceRow()" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">+ Add item</button></div><div id="inv-rows" class="space-y-3"></div></div>
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div><label class="mb-1 block text-xs font-semibold text-slate-700">Discount (LKR)</label><input id="inv-discount" type="number" min="0" step="0.01" value="0" oninput="updateInvoiceTotal()" class="w-full border px-3 py-2.5 text-sm"></div>
+                            <div><label class="mb-1 block text-xs font-semibold text-slate-700">Notes / Payment Terms</label><input id="inv-notes" maxlength="240" placeholder="Optional notes" class="w-full border px-3 py-2.5 text-sm"></div>
+                        </div>
+                        <div class="rounded-lg bg-slate-50 p-4 text-sm"><div class="flex justify-between text-slate-600"><span>Subtotal</span><strong id="inv-subtotal">LKR 0.00</strong></div><div class="mt-2 flex justify-between text-slate-600"><span>Discount</span><strong id="inv-discount-value">LKR 0.00</strong></div><div class="mt-3 flex justify-between border-t border-slate-200 pt-3 text-base font-bold"><span>Total Due</span><strong id="inv-total">LKR 0.00</strong></div></div>
+                        <button type="submit" class="w-full rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800">Generate &amp; Print Bill</button>
+                        <p class="text-[11px] text-slate-500">Choose “Save as PDF” in the print window to download a PDF copy.</p>
+                    </form>
+                </section>
+                <section class="xl:col-span-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><div class="mb-4 border-b border-slate-100 pb-3"><h3 class="text-sm font-bold text-slate-900">Bill History</h3><p class="mt-1 text-xs text-slate-500">Previously generated bills.</p></div><div id="inv-history" class="space-y-3"><p class="py-8 text-center text-xs text-slate-400">No bills generated yet.</p></div></section>
+            </div>
+        </div>
+
     </main>
 
     <!-- Footer -->
@@ -1087,7 +1119,7 @@
                 if (!parsed ||!Array.isArray(parsed.projects) ||!parsed.projects.length) return JSON.parse(JSON.stringify(DEFAULT_DATA));
                 return {...JSON.parse(JSON.stringify(DEFAULT_DATA)),...parsed,
                     clientPayments: parsed.clientPayments || [], materials: parsed.materials || [],
-                    subcontractors: parsed.subcontractors || [], extraExpenses: parsed.extraExpenses || [] };
+                    subcontractors: parsed.subcontractors || [], extraExpenses: parsed.extraExpenses || [], invoices: parsed.invoices || [] };
             } catch (error) { console.warn('Local data could not be read:', error); return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
         }
         let appState = readLocalState();
@@ -1181,7 +1213,8 @@
                                     clientPayments: cloudData.clientPayments || [],
                                     materials: cloudData.materials || [],
                                     subcontractors: cloudData.subcontractors || [],
-                                    extraExpenses: cloudData.extraExpenses || []
+                                    extraExpenses: cloudData.extraExpenses || [],
+                                    invoices: cloudData.invoices || []
                                 };
                                 try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (storageError) { console.warn('Local cache update failed:', storageError); }
                                 renderAll();
@@ -2378,6 +2411,57 @@ function showAuthGate(message = '') {
             lucide.createIcons();
         }
 
+
+        // VMCT Engineering item billing
+        const VMCT_BILL_LOGO = 'https://engineering.vmct.lk/wp-content/uploads/2024/11/logo.jpg';
+        const billMoney = n => 'LKR ' + Number(n || 0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
+        function addInvoiceRow(name='',qty=1,unit='pcs',price='') {
+            const row=document.createElement('div');
+            row.className='invoice-row grid grid-cols-12 gap-2 rounded-lg border border-slate-200 p-3';
+            row.innerHTML=`<div class="col-span-12 sm:col-span-5"><label class="mb-1 block text-[10px] font-semibold text-slate-500">ITEM DESCRIPTION</label><input data-inv="name" required maxlength="120" value="${escapeHTML(name)}" placeholder="Item name" class="w-full border px-2.5 py-2 text-xs"></div>
+            <div class="col-span-4 sm:col-span-2"><label class="mb-1 block text-[10px] font-semibold text-slate-500">QUANTITY</label><input data-inv="qty" type="number" min="0.01" step="any" required value="${qty}" oninput="updateInvoiceTotal()" class="w-full border px-2 py-2 text-xs"></div>
+            <div class="col-span-4 sm:col-span-2"><label class="mb-1 block text-[10px] font-semibold text-slate-500">UNIT</label><input data-inv="unit" maxlength="20" value="${escapeHTML(unit)}" class="w-full border px-2 py-2 text-xs"></div>
+            <div class="col-span-4 sm:col-span-2"><label class="mb-1 block text-[10px] font-semibold text-slate-500">UNIT PRICE</label><input data-inv="price" type="number" min="0" step="0.01" required value="${price}" placeholder="0.00" oninput="updateInvoiceTotal()" class="w-full border px-2 py-2 text-xs"></div>
+            <div class="col-span-12 flex justify-between"><span data-inv="line" class="text-xs font-semibold text-slate-600">Line total: LKR 0.00</span><button type="button" onclick="this.closest('.invoice-row').remove();updateInvoiceTotal()" class="text-xs font-semibold text-rose-600">Remove</button></div>`;
+            document.getElementById('inv-rows').appendChild(row); updateInvoiceTotal();
+        }
+        function invoiceItems(){return [...document.querySelectorAll('.invoice-row')].map(r=>({name:r.querySelector('[data-inv="name"]').value.trim(),qty:Number(r.querySelector('[data-inv="qty"]').value),unit:r.querySelector('[data-inv="unit"]').value.trim()||'pcs',price:Number(r.querySelector('[data-inv="price"]').value)}));}
+        function updateInvoiceTotal(){
+            const rows=invoiceItems(),sub=rows.reduce((a,x)=>a+x.qty*x.price,0),disc=Math.max(0,Number(document.getElementById('inv-discount')?.value||0));
+            if(!document.getElementById('inv-subtotal'))return;
+            document.getElementById('inv-subtotal').textContent=billMoney(sub);document.getElementById('inv-discount-value').textContent=billMoney(disc);document.getElementById('inv-total').textContent=billMoney(Math.max(0,sub-disc));
+            document.querySelectorAll('.invoice-row').forEach(r=>{const q=Number(r.querySelector('[data-inv="qty"]').value||0),p=Number(r.querySelector('[data-inv="price"]').value||0);r.querySelector('[data-inv="line"]').textContent='Line total: '+billMoney(q*p);});
+        }
+        function invoicePrintHTML(inv){
+            const e=x=>escapeHTML(String(x??''));
+            const lines=inv.items.map((x,i)=>`<tr><td>${i+1}</td><td>${e(x.name)}</td><td class="r">${e(x.qty)} ${e(x.unit)}</td><td class="r">${billMoney(x.price)}</td><td class="r bold">${billMoney(x.qty*x.price)}</td></tr>`).join('');
+            return `<!doctype html><html><head><meta charset="utf-8"><title>${e(inv.number)} - VMCT Engineering</title><style>
+            *{box-sizing:border-box}body{margin:0;background:#edf0f3;color:#243244;font:12px Arial,sans-serif}.tools{max-width:850px;margin:20px auto 12px;text-align:right}.tools button{padding:11px 17px;border:0;border-radius:5px;background:#172536;color:#fff;font-weight:bold;cursor:pointer}.paper{width:210mm;min-height:297mm;margin:0 auto 24px;padding:17mm;background:#fff;box-shadow:0 4px 20px #0001}.head{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #c28a3d;padding-bottom:18px}.brand{display:flex;align-items:center;gap:15px}.brand img{width:115px;max-height:75px;object-fit:contain}.brand h1{margin:0;color:#172536;font-size:20px}.brand p,.muted{color:#778391;font-size:11px}.brand p{margin:5px 0}.title{text-align:right}.title h2{margin:0;font-size:27px;letter-spacing:2px}.title p{font-size:10px;color:#778391}.meta{display:grid;grid-template-columns:1fr 1fr;padding:25px 0;gap:20px}.meta h3{font-size:10px;color:#778391;letter-spacing:1px;text-transform:uppercase}.meta strong{font-size:14px}.meta p{margin:5px 0;color:#536273}.items{width:100%;border-collapse:collapse;margin-top:8px}.items th{background:#172536;color:white;padding:12px 9px;text-align:left;font-size:10px;text-transform:uppercase}.items td{padding:13px 9px;border-bottom:1px solid #e6eaee;font-size:11px}.r{text-align:right;white-space:nowrap}.bold{font-weight:bold}.totals{width:270px;margin:20px 0 0 auto}.totals div{display:flex;justify-content:space-between;padding:8px 0;color:#536273}.totals .grand{border-top:2px solid #172536;margin-top:5px;padding-top:12px;font-size:15px;font-weight:bold;color:#172536}.notes{margin-top:35px;border-top:1px solid #e5e9ed;padding-top:15px}.sign{display:flex;justify-content:space-between;margin-top:70px;color:#778391}.sign span{width:180px;border-top:1px solid #9aa5b1;padding-top:8px}.foot{text-align:center;border-top:1px solid #e5e9ed;margin-top:50px;padding-top:14px;color:#778391;font-size:10px}@page{size:A4;margin:0}@media print{body{background:white}.tools{display:none}.paper{margin:0;width:210mm;min-height:297mm;box-shadow:none;padding:16mm}}</style></head><body>
+            <div class="tools"><button onclick="window.print()">Print / Save as PDF</button></div><main class="paper"><header class="head"><div class="brand"><img src="${VMCT_BILL_LOGO}" alt="VMCT Engineering logo" onerror="this.style.display='none'"><div><h1>VMCT Engineering</h1><p>engineering.vmct.lk</p></div></div><div class="title"><h2>INVOICE</h2><p>ORIGINAL · CUSTOMER COPY</p></div></header>
+            <section class="meta"><div><h3>Bill To</h3><strong>${e(inv.customer)}</strong>${inv.phone?'<p>'+e(inv.phone)+'</p>':''}${inv.reference?'<p>'+e(inv.reference)+'</p>':''}</div><div style="text-align:right"><h3>Invoice Details</h3><strong>${e(inv.number)}</strong><p>Date: ${e(inv.date)}</p><p>Currency: Sri Lankan Rupees (LKR)</p></div></section>
+            <table class="items"><thead><tr><th>#</th><th>Item / Description</th><th class="r">Quantity</th><th class="r">Unit Price</th><th class="r">Amount</th></tr></thead><tbody>${lines}</tbody></table>
+            <section class="totals"><div><span>Subtotal</span><strong>${billMoney(inv.subtotal)}</strong></div><div><span>Discount</span><strong>${billMoney(inv.discount)}</strong></div><div class="grand"><span>Total Due</span><strong>${billMoney(inv.total)}</strong></div></section>
+            ${inv.notes?'<section class="notes"><strong>Notes / Payment Terms</strong><p>'+e(inv.notes)+'</p></section>':''}<div class="sign"><span>Prepared by</span><span>Customer acknowledgement</span></div><footer class="foot">Thank you for your business.<br>VMCT Engineering · engineering.vmct.lk</footer></main></body></html>`;
+        }
+        function printInvoice(id){
+            const inv=(appState.invoices||[]).find(x=>x.id===id);if(!inv)return;
+            const w=window.open('','_blank');if(!w){showToast('Please allow pop-ups to print the bill.','error');return;}
+            w.document.open();w.document.write(invoicePrintHTML(inv));w.document.close();w.focus();
+        }
+        function renderInvoiceHistory(){
+            const host=document.getElementById('inv-history');if(!host)return;
+            const list=(appState.invoices||[]).slice().sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+            host.innerHTML=list.length?list.map(x=>`<div class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3"><div class="min-w-0"><p class="truncate text-xs font-bold text-slate-900">${escapeHTML(x.customer)}</p><p class="mt-1 text-[10px] text-slate-500">${escapeHTML(x.number)} · ${escapeHTML(x.date)}</p><p class="mt-1 text-xs font-semibold">${billMoney(x.total)}</p></div><button onclick="printInvoice('${x.id}')" class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">Print</button></div>`).join(''):'<p class="py-8 text-center text-xs text-slate-400">No bills generated yet.</p>';
+        }
+        document.getElementById('invoice-form').addEventListener('submit',function(ev){
+            ev.preventDefault();const items=invoiceItems(),subtotal=items.reduce((a,x)=>a+x.qty*x.price,0),discount=Math.max(0,Number(document.getElementById('inv-discount').value||0));
+            if(!items.length||items.some(x=>!x.name||!Number.isFinite(x.qty)||x.qty<=0||!Number.isFinite(x.price)||x.price<0)){showToast('Enter a valid item, quantity and unit price.','error');return;}
+            if(discount>subtotal){showToast('Discount cannot exceed the subtotal.','error');return;}
+            const inv={id:'inv_'+Date.now(),number:'VMCT-'+getTodayISO().replace(/-/g,'')+'-'+String(Date.now()).slice(-6),customer:document.getElementById('inv-customer').value.trim(),phone:document.getElementById('inv-phone').value.trim(),date:document.getElementById('inv-date').value,reference:document.getElementById('inv-ref').value.trim(),items,subtotal,discount,total:subtotal-discount,notes:document.getElementById('inv-notes').value.trim(),createdAt:new Date().toISOString()};
+            if(!inv.customer||!inv.date){showToast('Enter the customer name and bill date.','error');return;}
+            if(!Array.isArray(appState.invoices))appState.invoices=[];appState.invoices.push(inv);saveState();renderInvoiceHistory();printInvoice(inv.id);
+            this.reset();document.getElementById('inv-rows').innerHTML='';document.getElementById('inv-date').value=getTodayISO();document.getElementById('inv-discount').value='0';addInvoiceRow();showToast('Bill saved. Print it or choose Save as PDF.');
+        });
         // =========================================================================
         // 10. EXPORT TO CSV (EXCEL COMPATIBLE)
         // =========================================================================
@@ -2418,6 +2502,7 @@ function showAuthGate(message = '') {
             renderMaterialTable();
             renderSubTable();
             renderExtraTable();
+            renderInvoiceHistory();
             lucide.createIcons();
         }
 
@@ -2427,6 +2512,8 @@ function showAuthGate(message = '') {
             document.getElementById('mat-date').value = today;
             document.getElementById('sub-date').value = today;
             document.getElementById('ext-date').value = today;
+            document.getElementById('inv-date').value = today;
+            addInvoiceRow();
             renderAll();
             updateCloudUI(navigator.onLine? 'offline': 'offline', 'Saved on this device');
             initCloudSync();
