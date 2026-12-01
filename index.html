@@ -57,19 +57,19 @@
         main>div{animation:bt-enter.45s ease both}@keyframes bt-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
         @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
-        /* BuildTrack motion system */
-        @keyframes bt-fade-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes bt-pop{0%{opacity:0;transform:scale(.97) translateY(8px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+        /* Subtle interface motion */
+        @keyframes bt-fade-up{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes bt-pop{0%{opacity:0;transform:translateY(5px)}100%{opacity:1;transform:translateY(0)}}
         @keyframes bt-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
         .bt-motion{animation:bt-fade-up .55s cubic-bezier(.2,.7,.2,1) both}
         .bt-motion-delay-1{animation-delay:.06s}.bt-motion-delay-2{animation-delay:.12s}.bt-motion-delay-3{animation-delay:.18s}.bt-motion-delay-4{animation-delay:.24s}
-        .bt-insight{animation:bt-pop .45s cubic-bezier(.2,.7,.2,1) both}
-        .bt-insight-icon{transition:transform .25s ease}.bt-insight:hover .bt-insight-icon{transform:rotate(-8deg) scale(1.08)}
-        .tab-panel:not(.hidden){animation:bt-fade-up .28s ease both}
-        #project-modal:not(.hidden)>div,#backup-modal:not(.hidden)>div,#confirm-modal:not(.hidden)>div{animation:bt-pop .22s ease both}
+        .bt-insight{animation:bt-pop .3s ease-out both}
+        .bt-insight-icon{transition:background-color .2s ease,color .2s ease}
+        .tab-panel:not(.hidden){animation:bt-fade-up .2s ease both}
+        #project-modal:not(.hidden)>div,#backup-modal:not(.hidden)>div,#confirm-modal:not(.hidden)>div{animation:bt-pop .16s ease both}
         #toast-container>div{animation:bt-fade-up .25s ease both}
         #trade-breakdown-list>div,#material-breakdown-list>div,#extra-breakdown-list>div{animation:bt-fade-up .35s ease both}
-        @media(hover:hover){.bg-white.rounded-2xl.border,.bg-white.rounded-2xl.shadow-sm{transition:transform .2s ease,box-shadow .2s ease}.bg-white.rounded-2xl.border:hover,.bg-white.rounded-2xl.shadow-sm:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(23,37,54,.07)}}
+        @media(hover:hover){.bg-white.rounded-2xl.border,.bg-white.rounded-2xl.shadow-sm{transition:transform .2s ease,box-shadow .2s ease}.bg-white.rounded-2xl.border:hover,.bg-white.rounded-2xl.shadow-sm:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(23,37,54,.05)}}
         @media(prefers-reduced-motion:reduce){.bt-motion,.bt-insight,.tab-panel:not(.hidden),#toast-container>div{animation:none!important}}
     </style>
 </head>
@@ -447,16 +447,16 @@
             </div>
         </section>
 
-        <!-- Smart Project Insights -->
-        <section id="smart-insights" class="bt-insight mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-live="polite">
+        <!-- Project Performance Summary -->
+        <section id="smart-insights" class="bt-insight mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm" aria-live="polite">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-start gap-3">
-                    <div class="bt-insight-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><i data-lucide="sparkles" class="h-5 w-5"></i></div>
-                    <div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h2 class="text-sm font-extrabold text-slate-900">Smart Project Insights</h2><span id="insight-status" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-600">Live analysis</span></div><p id="insight-message" class="mt-1 text-sm leading-relaxed text-slate-600">Your project insights will appear here as you record income and expenses.</p></div>
+                    <div class="bt-insight-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700"><i data-lucide="chart-column-increasing" class="h-5 w-5"></i></div>
+                    <div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h2 class="text-sm font-bold text-slate-900">Project Performance</h2><span id="insight-status" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-600">CURRENT SUMMARY</span></div><p id="insight-message" class="mt-1 text-sm leading-relaxed text-slate-600">A summary of recorded project costs, payments and budget usage.</p></div>
                 </div>
                 <div class="grid grid-cols-2 gap-3 sm:min-w-[260px]">
                     <div class="rounded-xl bg-slate-50 px-3 py-2"><p class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Budget used</p><p id="insight-budget-used" class="mt-0.5 text-base font-extrabold tabular-nums text-slate-900">0%</p></div>
-                    <div class="rounded-xl bg-slate-50 px-3 py-2"><p class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Transactions</p><p id="insight-transactions" class="mt-0.5 text-base font-extrabold tabular-nums text-slate-900">0</p></div>
+                    <div class="rounded-xl bg-slate-50 px-3 py-2"><p class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Entries recorded</p><p id="insight-transactions" class="mt-0.5 text-base font-extrabold tabular-nums text-slate-900">0</p></div>
                 </div>
             </div>
             <div class="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-100"><div id="insight-budget-bar" class="h-full rounded-full bg-amber-500 transition-all duration-700 ease-out" style="width:0%"></div></div>
