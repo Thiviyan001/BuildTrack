@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
  <meta name="theme-color" content="#172536">
  <link rel="manifest" href="./manifest.webmanifest">
-    <title>BuildTrack LK | Construction Project & Cost Management</title>
+    <title>VMCT Engineering | Project & Cost Management</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -46,13 +46,13 @@
             }.border {
                 border-color: #e2e8f0!important;
             }
-        }:root{--bt-ink:#172536;--bt-navy:#203247;--bt-muted:#687789;--bt-line:#e1e6ec;--bt-canvas:#f3f5f7;--bt-gold:#c28a3d}
+        }:root{--bt-ink:#172536;--bt-navy:#203247;--bt-muted:#687789;--bt-line:#e1e6ec;--bt-canvas:#f3f5f7;--bt-gold:#173b63}
         body{background:var(--bt-canvas)!important;color:#263445;font-family:'IBM Plex Sans',sans-serif}
         header.bg-slate-900{background:#172536!important;border-bottom:1px solid #344457!important;box-shadow:0 2px 12px rgba(17,31,48,.12)!important}
         header.bg-amber-400{background:var(--bt-gold)!important}header.text-amber-400,header.text-amber-300{color:#f0c889!important}
         main{max-width:1480px!important}main.bg-white{border-color:var(--bt-line)!important}.rounded-2xl{border-radius:11px!important}.rounded-xl{border-radius:8px!important}.rounded-lg{border-radius:6px!important}
         button{transition:transform.18s ease,background-color.18s ease,border-color.18s ease!important}button:hover{transform:translateY(-1px)}button:active{transform:scale(.985)}
-        input,select,textarea{border-radius:7px!important;border-color:#cbd4de!important}input:focus,select:focus,textarea:focus{border-color:#b88746!important;box-shadow:0 0 0 3px rgba(194,138,61,.12)!important;outline:none!important}
+        input,select,textarea{border-radius:7px!important;border-color:#cbd4de!important}input:focus,select:focus,textarea:focus{border-color:#285b8f!important;box-shadow:0 0 0 3px rgba(40,91,143,.12)!important;outline:none!important}
         tbody tr{transition:background.16s ease}tbody tr:hover{background:#f7f9fb!important}
         main>div{animation:bt-enter.45s ease both}@keyframes bt-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
         @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -71,7 +71,16 @@
         #trade-breakdown-list>div,#material-breakdown-list>div,#extra-breakdown-list>div{animation:bt-fade-up .35s ease both}
         @media(hover:hover){.bg-white.rounded-2xl.border,.bg-white.rounded-2xl.shadow-sm{transition:transform .2s ease,box-shadow .2s ease}.bg-white.rounded-2xl.border:hover,.bg-white.rounded-2xl.shadow-sm:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(23,37,54,.05)}}
         @media(prefers-reduced-motion:reduce){.bt-motion,.bt-insight,.tab-panel:not(.hidden),#toast-container>div{animation:none!important}}
-    </style>
+    
+        /* VMCT Engineering brand palette: professional navy and cool blue */
+        [class~="bg-amber-400"],[class~="bg-amber-500"]{background-color:#173b63!important;color:#fff!important}
+        [class~="hover:bg-amber-500"]:hover,[class~="hover:bg-amber-600"]:hover{background-color:#214f7d!important;color:#fff!important}
+        [class~="text-amber-300"],[class~="text-amber-400"],[class~="text-amber-500"],[class~="text-amber-600"],[class~="text-amber-700"],[class~="text-amber-800"]{color:#245987!important}
+        [class~="bg-amber-50"],[class~="bg-amber-100"]{background-color:#edf4fb!important}
+        [class~="border-amber-200"],[class~="border-amber-300"]{border-color:#c8d9e9!important}
+        [class~="focus:ring-amber-500"]:focus{--tw-ring-color:rgba(36,89,135,.25)!important}
+        [class~="focus:border-amber-500"]:focus{border-color:#285b8f!important}
+        </style>
 </head>
 <body class="antialiased selection:bg-amber-200 selection:text-slate-900">
 
@@ -79,8 +88,8 @@
     <section id="auth-gate" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950 px-4 py-8" aria-label="BuildTrack sign in">
         <div class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-2xl">
             <div class="mb-7 flex items-center gap-3">
-                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-amber-400"><i data-lucide="hard-hat" class="h-6 w-6"></i></div>
-                <div><p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">VMCT</p><h1 class="text-2xl font-extrabold text-slate-900">BuildTrack</h1></div>
+                <img src="https://engineering.vmct.lk/wp-content/uploads/2024/11/logo.jpg" alt="VMCT Engineering" class="h-14 w-16 rounded-lg border border-slate-200 bg-white object-contain p-1">
+                <div><p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">PROJECT MANAGEMENT</p><h1 class="text-xl font-extrabold text-slate-900">VMCT Engineering</h1></div>
             </div>
             <h2 class="text-lg font-bold text-slate-900">Sign in to continue</h2>
             <p class="mt-1 text-sm text-slate-500">This workspace is restricted to the authorized VMCT account.</p>
@@ -177,13 +186,11 @@
                 <!-- Brand Logo -->
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <div class="bg-amber-400 text-slate-900 p-2 rounded-xl shadow-inner">
-                            <i data-lucide="hard-hat" class="w-6 h-6"></i>
-                        </div>
+                        <img src="https://engineering.vmct.lk/wp-content/uploads/2024/11/logo.jpg" alt="VMCT Engineering logo" class="h-12 w-16 rounded-lg bg-white object-contain p-1">
                         <div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-lg font-extrabold tracking-tight text-white">BuildTrack <span class="text-amber-400">LK</span></span>
-                                <span class="text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-amber-300 px-2 py-0.5 rounded-md border border-slate-700">PROJECT & COST CONTROL</span>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-lg font-extrabold tracking-tight text-white">VMCT Engineering</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-200 px-2 py-0.5 rounded-md border border-slate-700">PROJECT & COST CONTROL</span>
                             </div>
                             <p class="text-xs text-slate-400">Construction project and cost management</p>
                         </div>
@@ -491,6 +498,7 @@
 
         <!-- ==================== TAB 1: OVERVIEW () ==================== -->
         <div id="tab-overview" class="tab-panel space-y-6">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 no-print"><span class="text-xs text-slate-500">Need to prepare an item invoice?</span><button type="button" onclick="switchTab('billing')" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-700"><i data-lucide="file-plus" class="h-4 w-4"></i>Create / Download Bill</button></div>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <!-- Subcontractor Trade Breakdown Chart -->
                 <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
@@ -570,6 +578,7 @@
 
         <!-- ==================== TAB 2: CLIENT PAYMENTS (Income) ==================== -->
         <div id="tab-client" class="tab-panel hidden space-y-6">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 no-print"><span class="text-xs text-slate-500">Need to prepare an item invoice?</span><button type="button" onclick="switchTab('billing')" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-700"><i data-lucide="file-plus" class="h-4 w-4"></i>Create / Download Bill</button></div>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <!-- Add Client Payment Form -->
                 <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm h-fit no-print">
@@ -668,6 +677,7 @@
 
         <!-- ==================== TAB 3: MATERIAL EXPENSES ( Expense) ==================== -->
         <div id="tab-material" class="tab-panel hidden space-y-6">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 no-print"><span class="text-xs text-slate-500">Need to prepare an item invoice?</span><button type="button" onclick="switchTab('billing')" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-700"><i data-lucide="file-plus" class="h-4 w-4"></i>Create / Download Bill</button></div>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <!-- Add Material Bill Form -->
                 <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm h-fit no-print">
@@ -777,6 +787,7 @@
 
         <!-- ==================== TAB 4: SUBCONTRACTOR PAYMENTS (SubcontractorContractors) ==================== -->
         <div id="tab-subcontractor" class="tab-panel hidden space-y-6">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 no-print"><span class="text-xs text-slate-500">Need to prepare an item invoice?</span><button type="button" onclick="switchTab('billing')" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-700"><i data-lucide="file-plus" class="h-4 w-4"></i>Create / Download Bill</button></div>
             <!-- Quick Trade Summary Pills -->
             <div id="sub-trade-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <!-- Populated dynamically with Foundation, Masonry, Shuttering, Painting, Electrical, Plumbing -->
@@ -890,6 +901,7 @@
 
         <!-- ==================== TAB 5: EXTRA & SITE OVERHEAD EXPENSES (Site Overhead Expenses) ==================== -->
         <div id="tab-extra" class="tab-panel hidden space-y-6">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 no-print"><span class="text-xs text-slate-500">Need to prepare an item invoice?</span><button type="button" onclick="switchTab('billing')" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-700"><i data-lucide="file-plus" class="h-4 w-4"></i>Create / Download Bill</button></div>
             <!-- Quick Category Summary Cards -->
             <div id="extra-category-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <!-- Populated dynamically with Extra Labour, Site Clearance, Shuttering Rent, Electricity, Water, Transport -->
@@ -995,6 +1007,7 @@
 
 
         <div id="tab-billing" class="tab-panel hidden space-y-6">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 no-print"><span class="text-xs text-slate-500">Create a new invoice or print a saved bill.</span><button type="button" onclick="document.getElementById('invoice-form').scrollIntoView({behavior:'smooth',block:'start'})" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-700"><i data-lucide="download" class="h-4 w-4"></i>Go to New Bill</button></div>
             <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div class="flex items-center gap-3"><div class="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100"><i data-lucide="receipt" class="h-5 w-5"></i></div><div><h2 class="text-base font-bold text-slate-900">Item Billing</h2><p class="text-xs text-slate-500">Create professional VMCT Engineering bills and print or save as PDF.</p></div></div>
             </section>
@@ -1026,7 +1039,7 @@
 
     <!-- Footer -->
     <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 no-print">
-        <p>BuildTrack LK — Construction Project & Cost Management · All amounts in LKR.</p>
+        <p>VMCT Engineering — Construction Project & Cost Management · All amounts in LKR.</p>
     </footer>
 
     <script>
@@ -1333,7 +1346,7 @@ function showAuthGate(message = '') {
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = `BuildTrack_LK_Backup_${getTodayISO()}.json`;
+            link.download = `VMCT_Engineering_Backup_${getTodayISO()}.json`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -2436,7 +2449,7 @@ function showAuthGate(message = '') {
             const e=x=>escapeHTML(String(x??''));
             const lines=inv.items.map((x,i)=>`<tr><td>${i+1}</td><td>${e(x.name)}</td><td class="r">${e(x.qty)} ${e(x.unit)}</td><td class="r">${billMoney(x.price)}</td><td class="r bold">${billMoney(x.qty*x.price)}</td></tr>`).join('');
             return `<!doctype html><html><head><meta charset="utf-8"><title>${e(inv.number)} - VMCT Engineering</title><style>
-            *{box-sizing:border-box}body{margin:0;background:#edf0f3;color:#243244;font:12px Arial,sans-serif}.tools{max-width:850px;margin:20px auto 12px;text-align:right}.tools button{padding:11px 17px;border:0;border-radius:5px;background:#172536;color:#fff;font-weight:bold;cursor:pointer}.paper{width:210mm;min-height:297mm;margin:0 auto 24px;padding:17mm;background:#fff;box-shadow:0 4px 20px #0001}.head{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #c28a3d;padding-bottom:18px}.brand{display:flex;align-items:center;gap:15px}.brand img{width:115px;max-height:75px;object-fit:contain}.brand h1{margin:0;color:#172536;font-size:20px}.brand p,.muted{color:#778391;font-size:11px}.brand p{margin:5px 0}.title{text-align:right}.title h2{margin:0;font-size:27px;letter-spacing:2px}.title p{font-size:10px;color:#778391}.meta{display:grid;grid-template-columns:1fr 1fr;padding:25px 0;gap:20px}.meta h3{font-size:10px;color:#778391;letter-spacing:1px;text-transform:uppercase}.meta strong{font-size:14px}.meta p{margin:5px 0;color:#536273}.items{width:100%;border-collapse:collapse;margin-top:8px}.items th{background:#172536;color:white;padding:12px 9px;text-align:left;font-size:10px;text-transform:uppercase}.items td{padding:13px 9px;border-bottom:1px solid #e6eaee;font-size:11px}.r{text-align:right;white-space:nowrap}.bold{font-weight:bold}.totals{width:270px;margin:20px 0 0 auto}.totals div{display:flex;justify-content:space-between;padding:8px 0;color:#536273}.totals .grand{border-top:2px solid #172536;margin-top:5px;padding-top:12px;font-size:15px;font-weight:bold;color:#172536}.notes{margin-top:35px;border-top:1px solid #e5e9ed;padding-top:15px}.sign{display:flex;justify-content:space-between;margin-top:70px;color:#778391}.sign span{width:180px;border-top:1px solid #9aa5b1;padding-top:8px}.foot{text-align:center;border-top:1px solid #e5e9ed;margin-top:50px;padding-top:14px;color:#778391;font-size:10px}@page{size:A4;margin:0}@media print{body{background:white}.tools{display:none}.paper{margin:0;width:210mm;min-height:297mm;box-shadow:none;padding:16mm}}</style></head><body>
+            *{box-sizing:border-box}body{margin:0;background:#edf0f3;color:#243244;font:12px Arial,sans-serif}.tools{max-width:850px;margin:20px auto 12px;text-align:right}.tools button{padding:11px 17px;border:0;border-radius:5px;background:#172536;color:#fff;font-weight:bold;cursor:pointer}.paper{width:210mm;min-height:297mm;margin:0 auto 24px;padding:17mm;background:#fff;box-shadow:0 4px 20px #0001}.head{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #173b63;padding-bottom:18px}.brand{display:flex;align-items:center;gap:15px}.brand img{width:115px;max-height:75px;object-fit:contain}.brand h1{margin:0;color:#172536;font-size:20px}.brand p,.muted{color:#778391;font-size:11px}.brand p{margin:5px 0}.title{text-align:right}.title h2{margin:0;font-size:27px;letter-spacing:2px}.title p{font-size:10px;color:#778391}.meta{display:grid;grid-template-columns:1fr 1fr;padding:25px 0;gap:20px}.meta h3{font-size:10px;color:#778391;letter-spacing:1px;text-transform:uppercase}.meta strong{font-size:14px}.meta p{margin:5px 0;color:#536273}.items{width:100%;border-collapse:collapse;margin-top:8px}.items th{background:#172536;color:white;padding:12px 9px;text-align:left;font-size:10px;text-transform:uppercase}.items td{padding:13px 9px;border-bottom:1px solid #e6eaee;font-size:11px}.r{text-align:right;white-space:nowrap}.bold{font-weight:bold}.totals{width:270px;margin:20px 0 0 auto}.totals div{display:flex;justify-content:space-between;padding:8px 0;color:#536273}.totals .grand{border-top:2px solid #172536;margin-top:5px;padding-top:12px;font-size:15px;font-weight:bold;color:#172536}.notes{margin-top:35px;border-top:1px solid #e5e9ed;padding-top:15px}.sign{display:flex;justify-content:space-between;margin-top:70px;color:#778391}.sign span{width:180px;border-top:1px solid #9aa5b1;padding-top:8px}.foot{text-align:center;border-top:1px solid #e5e9ed;margin-top:50px;padding-top:14px;color:#778391;font-size:10px}@page{size:A4;margin:0}@media print{body{background:white}.tools{display:none}.paper{margin:0;width:210mm;min-height:297mm;box-shadow:none;padding:16mm}}</style></head><body>
             <div class="tools"><button onclick="window.print()">Print / Save as PDF</button></div><main class="paper"><header class="head"><div class="brand"><img src="${VMCT_BILL_LOGO}" alt="VMCT Engineering logo" onerror="this.style.display='none'"><div><h1>VMCT Engineering</h1><p>engineering.vmct.lk</p></div></div><div class="title"><h2>INVOICE</h2><p>ORIGINAL · CUSTOMER COPY</p></div></header>
             <section class="meta"><div><h3>Bill To</h3><strong>${e(inv.customer)}</strong>${inv.phone?'<p>'+e(inv.phone)+'</p>':''}${inv.reference?'<p>'+e(inv.reference)+'</p>':''}</div><div style="text-align:right"><h3>Invoice Details</h3><strong>${e(inv.number)}</strong><p>Date: ${e(inv.date)}</p><p>Currency: Sri Lankan Rupees (LKR)</p></div></section>
             <table class="items"><thead><tr><th>#</th><th>Item / Description</th><th class="r">Quantity</th><th class="r">Unit Price</th><th class="r">Amount</th></tr></thead><tbody>${lines}</tbody></table>
@@ -2470,7 +2483,7 @@ function showAuthGate(message = '') {
             if (!active) { showToast('Select a project before exporting.', 'error'); return; }
             const pid = active.id;
             const rows = [
-                ['BuildTrack LK - Project Account Report'],
+                ['VMCT Engineering - Project Account Report'],
                 ['Project Name', active.name], ['Client Name', active.client],
                 ['Location', active.location], ['Contract Value (LKR)', active.budget], [],
                 ['Date', 'Entry Type', 'Category / Trade / Stage', 'Party / Supplier / Mode', 'Bill / Ref No', 'Income (LKR)', 'Expense (LKR)', 'Notes']
